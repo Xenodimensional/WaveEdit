@@ -194,10 +194,13 @@ jobs:
             grep -q 'theme: loaded' appimage-settings.log && break
           done
           sleep 2
-          pkill -TERM -x WaveEdit || true
+          # linuxdeploy's AppRun execs the binary as AppRun.wrapped.
+          app_pattern='AppRun\.wrapped|usr/bin/WaveEdit'
+          ps -eo pid,comm,args | grep -E "$app_pattern" | grep -v grep || true
+          pkill -TERM -f "$app_pattern" || true
           for i in $(seq 1 15); do
             sleep 1
-            pgrep -x WaveEdit > /dev/null || break
+            pgrep -f "$app_pattern" > /dev/null || break
           done
           kill "$xvfb" || true
           cat appimage-settings.log
