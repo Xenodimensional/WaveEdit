@@ -172,7 +172,7 @@ static void menuManual() {
 }
 
 static void menuWebsite() {
-	openBrowser("http://synthtech.com/waveedit");
+	openBrowser("https://github.com/Xenodimensional/WaveEdit");
 }
 
 static void menuNewBank() {
