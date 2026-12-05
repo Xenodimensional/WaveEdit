@@ -33,9 +33,10 @@ for install steps on each system. None of the builds are code-signed:
   next to the exe.
 - **macOS:** move `WaveEdit.app` to Applications first, then allow it once
   in System Settings > Privacy & Security > Open Anyway.
-- **Linux:** `chmod +x` the AppImage and run it. The AppImage can't keep
-  settings or the last bank between sessions; the folder build (run
-  `./WaveEdit.sh`, needs `zenity` for file dialogs) can.
+- **Linux:** `chmod +x` the AppImage and run it; it keeps settings and the
+  autosaved bank in `~/.config/WaveEdit`. The folder build (run
+  `./WaveEdit.sh`) keeps them in its own folder. Both need `zenity` for
+  file dialogs.
 
 All three are built by GitHub Actions (`.github/workflows/build.yml`) from
 this branch.
