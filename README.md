@@ -63,8 +63,11 @@ macOS or Linux builds of this edition yet.
 ### Look
 - Xenodimensional Audio wordmark and X emblem in the menu bar, the exe
   and the window/taskbar icon (`packaging/xeno_branding.py` regenerates them).
-  The window title reads "Xenodimensional Audio WaveEdit" and Help > Website
+  The window title reads "Xenodimensional Audio WaveEdit" and Help > Webpage
   opens this repository.
+- The interface starts at 125% UI scale on a fresh install.
+- The user manual (Help > Manual PDF, F1) is rewritten for this edition,
+  with a dark green layout, new screenshots and every new feature.
 - **Nine new dark themes:** Xenodimensional Toxic Sludge (the new
   default: dark grey and muted lime, with a darker green outline around
   buttons and checkboxes), Xenodimensional Nebula, Abyss and Ember,

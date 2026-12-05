@@ -31,7 +31,7 @@ char lastFilename[1024] = "";
 static int currentThemeId = -1;
 
 static float uiScaleSystem = 0.0f;   // content scale from the windowing system (0 = unknown)
-static float uiScaleOverride = 0.0f; // manual menu selection (0 = Auto), persisted in ui.dat
+static float uiScaleOverride = 1.25f; // manual menu selection (0 = Auto), persisted in ui.dat; fresh installs start at 125%
 static float uiScaleCurrent = 1.0f;
 
 void uiSetSystemScale(float scale) {

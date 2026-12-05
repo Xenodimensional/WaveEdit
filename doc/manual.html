@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>WaveEdit Manual</title>
+    <title>Xenodimensional Audio WaveEdit Manual</title>
     <style>@font-face {
   font-family: "ag";
   font-style: normal;
@@ -29,211 +29,448 @@
 }
 @page {
   size: A4;
-  margin: 20mm;
+  margin: 0;
+}
+html,
+body {
+  margin: 0;
+  background: #0b170e;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 body {
-  color: #222;
-  font-family: 'pnr', monospace;
-  font-size: 16pt;
+  color: #d6dfd0;
+  font-family: 'pnr', sans-serif;
+  font-size: 11pt;
+  line-height: 1.5;
+}
+main {
+  padding: 18mm 20mm;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.cover {
+  width: 210mm;
+  height: 297mm;
+  background: #1c1d1a;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  break-after: page;
+  overflow: hidden;
+}
+.cover img {
+  width: 210mm;
+  display: block;
+}
+.cover .subtitle {
+  margin-top: 14mm;
+  color: #b8d44a;
+  font-family: 'ag';
+  text-transform: uppercase;
+  font-size: 20pt;
+  letter-spacing: 0.08em;
+}
+.cover .edition {
+  margin-top: 4mm;
+  color: #8fa58a;
+  font-size: 11pt;
 }
 h1,
 h2,
 h3 {
   text-transform: uppercase;
   font-family: 'ag';
+  color: #b8d44a;
+  font-weight: normal;
+  line-height: 1.15;
+  break-after: avoid;
 }
 h1 {
-  font-size: 60pt;
+  font-size: 34pt;
+  margin-top: 0;
 }
 h2 {
-  font-size: 30pt;
+  font-size: 22pt;
+  border-bottom: 1px solid #2f4b24;
+  padding-bottom: 2mm;
+  margin-top: 10mm;
 }
 h3 {
-  font-size: 20pt;
+  font-size: 15pt;
+  color: #9cbd45;
+  margin-top: 8mm;
+}
+h4 {
+  font-size: 11.5pt;
+  color: #cfe39a;
+  margin: 6mm 0 1mm 0;
+  break-after: avoid;
+}
+a {
+  color: #a4c23e;
+}
+strong {
+  color: #eef3e8;
+}
+code {
+  font-family: monospace;
+  background: #15261a;
+  color: #cfe39a;
+  padding: 0 0.25em;
+  border-radius: 2px;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 4mm 0 5mm 0;
+  break-inside: avoid;
+}
+figure img {
+  display: block;
+  width: 100%;
+  border: 1px solid #2f4b24;
+}
+figure.small img {
+  width: auto;
+  max-width: 100%;
+  max-height: 80mm;
+}
+figcaption {
+  font-size: 9pt;
+  color: #8fa58a;
+  font-style: italic;
+  margin-top: 1.5mm;
+}
+.note {
+  border-left: 3px solid #7e9a3e;
+  background: #112016;
+  padding: 2mm 4mm;
+  margin: 4mm 0;
 }
 .page-break {
-  page-break-after: always;
+  break-after: page;
+  margin: 0;
 }
 table {
   text-align: left;
   border-collapse: collapse;
+  width: 100%;
+  break-inside: auto;
+}
+tr {
+  break-inside: avoid;
 }
 table,
 td,
 th {
-  border: 1px solid #222;
+  border: 1px solid #2f4b24;
+}
+th {
+  background: #15261a;
+  color: #b8d44a;
 }
 td,
 th {
-  padding: 0.5em;
+  padding: 0.35em 0.6em;
+  vertical-align: top;
 }
 
     </style>
   </head>
-  <body><h1>Synthesis Technology WaveEdit</h1>
-<p><em>WaveEdit</em> is a cross-platform (Mac/Windows/Linux) wavetable and bank editor designed for the Synthesis Technology <a href="http://synthtech.com/eurorack/E370/">E370 Quad Morphing VCO</a> and <a href="http://synthtech.com/eurorack/E352/">E352 Cloud Terrarium VCO</a> Eurorack synthesizer modules.
-It was developed by <a href="https://andrewbelt.name/">Andrew Belt</a> for Synthesis Technology as a stretch goal of the E370 Kickstarter.</p>
-<p><em>WaveEdit</em> is available for free download at <a href="http://synthtech.com/waveedit">http://synthtech.com/waveedit</a>.</p>
-<p><img src="images/2017-10-18-012234_1024x768_scrot.png" alt=""></p>
-<h2>Overview</h2>
-<p>In <em>WaveEdit</em> and the Synthesis Technology E370 and E352 modules, you can load a bank of wavetables and morph/interpolate between them as they cycle at a particular frequency.</p>
+  <body>
+    <div class="cover"><img src="images/xeno/cover.jpg" alt="Xenodimensional Audio WaveEdit">
+      <div class="subtitle">User Manual</div>
+      <div class="edition">Xenodimensional Audio edition &middot; 1.3.0-beta.3-xeno.1</div>
+    </div>
+    <main><h1>Xenodimensional Audio WaveEdit</h1>
+<p><em>WaveEdit</em> is a free, cross-platform wavetable and bank editor.
+You draw, generate, import and process single-cycle waveforms, arrange 64 of them into a bank, preview the bank as a morphing oscillator, and save it as a WAV file for a hardware or software wavetable synthesizer.</p>
+<p>This manual covers the <strong>Xenodimensional Audio edition</strong>, a fork of the actively maintained Ferry Island Modular version, which is itself a fork of the original <em>WaveEdit</em> by Andrew Belt for Synthesis Technology.
+Everything in the original program is still here; the sections below explain each page and control, and point out what each version added.</p>
+<figure><img src="images/xeno/waveform-editor.jpg"><figcaption>The Waveform Editor in the default Xenodimensional Toxic Sludge theme.</figcaption></figure>
+<h2>Versions and where to get them</h2>
+<p>There are three generations of <em>WaveEdit</em>. Each one builds on the one before it and keeps the GPL licence of the original.</p>
+<h3>The original: Synthesis Technology WaveEdit</h3>
 <ul>
-<li>A bank contains 64 wavetables</li>
-<li>Each wavetable contains 256, 512, 1024, or 2048 samples</li>
+<li>Source: <a href="https://github.com/AndrewBelt/WaveEdit">github.com/AndrewBelt/WaveEdit</a></li>
+<li>Written by <a href="https://andrewbelt.name/">Andrew Belt</a> for Synthesis Technology in 2017 as a stretch goal of the <a href="http://synthtech.com/eurorack/E370/">E370 Quad Morphing VCO</a> Kickstarter, and designed for the E370 and <a href="http://synthtech.com/eurorack/E352/">E352 Cloud Terrarium VCO</a> Eurorack modules.</li>
+<li>Introduced the five editing pages, the waveform, harmonic and effect editors, the twelve-effect chain, the wave catalog, audio import, the waterfall and 8 x 8 grid views, and the live audio preview.</li>
+<li>Its last release was in 2018. In 2025 the <em>WaveEdit Online</em> bank-sharing page was removed because the service had been shut down.</li>
 </ul>
-<p>In Z mode, all 64 wavetables are positioned on a line, and the Z parameter interpolates wavetables from wave 0 to wave 63.
-In XY mode, the wavetables are positioned on an 8x8 grid and interpolated in 2D.
-Choose the bank's width from <strong>Bank &gt; Samples per Wave</strong>. Changing it resamples all 64 wavetables.
-Opening a mono bank WAV with exactly 64 supported-width waves selects its width automatically.</p>
-<p>There are several methods for creating a bank of wavetables in <em>WaveEdit</em>.
-You may combine any of these methods in unique ways to create your own banks.</p>
+<h3>The maintained fork: Ferry Island Modular WaveEdit</h3>
+<ul>
+<li>Source and downloads: <a href="https://github.com/Ferry-Island-Modular/WaveEdit">github.com/Ferry-Island-Modular/WaveEdit</a> (<a href="https://github.com/Ferry-Island-Modular/WaveEdit/releases">releases</a>)</li>
+<li>Keeps <em>WaveEdit</em> building and running on current macOS (including Apple Silicon), Windows and Linux, and extends it for hardware beyond the E370 and E352, such as Ferry Island Modular's Four Seas.</li>
+<li>Added:
+<ul>
+<li><strong>Configurable wave width:</strong> 256, 512, 1024 or 2048 samples per wave (<strong>Bank &gt; Samples per Wave</strong>).</li>
+<li><strong>HiDPI support</strong> with a <strong>UI Scale</strong> menu.</li>
+<li><strong>Themes and fonts:</strong> base16 colour themes chosen from the <strong>Theme</strong> menu, and the Inter and JetBrains Mono fonts rendered with FreeType.</li>
+<li><strong>Native page tabs</strong> that can be dragged into a different order, plus layout and focus fixes.</li>
+<li><strong>Modern builds:</strong> Dear ImGui 1.92, updated dependencies, a self-contained macOS app, a Windows build with all of its DLLs, a Linux AppImage and automated CI builds.</li>
+<li>Fixes for the playback-frequency slider and for native file dialogs on Linux (through <code>zenity</code>).</li>
+</ul>
+</li>
+</ul>
+<h3>This version: Xenodimensional Audio edition</h3>
+<ul>
+<li>Source: <a href="https://github.com/Xenodimensional/WaveEdit">github.com/Xenodimensional/WaveEdit</a></li>
+<li>Download (Windows x64): <a href="https://github.com/Xenodimensional/WaveEdit/releases">releases page</a></li>
+<li>Based on Ferry Island Modular 1.3.0-beta.3 (commit <code>4693817</code>). This is an experimental, unofficial build that has not been fully acceptance-tested. Back up banks you care about.</li>
+<li>Added:
+<ul>
+<li><strong>Randomise Incremental</strong>, which walks across a selection and blends each wave's effect values from the previous wave.</li>
+<li><strong>Randomisation settings</strong>, to choose which effects take part in randomising, with an <strong>Amount</strong> control (default 0.069).</li>
+<li>A <strong>Select all waves</strong> button (and Ctrl+A) that keeps the current wave, and a glow on every wave while all are selected.</li>
+<li><strong>Bank &gt; Reorder waves</strong>, which sorts waves by similarity, loudness, brightness or zero crossings, or reverses or shuffles them.</li>
+<li><strong>32 procedural shapes</strong> in the <strong>Extended Shapes</strong> catalog.</li>
+<li><strong>Multi-file WAV import</strong> by drag-and-drop, <strong>Append WAV</strong> or a pasted list of paths.</li>
+<li><strong>Independent X and Y scanning</strong> on the Grid XY View, with per-axis Morph switches and speeds.</li>
+<li><strong>Remembered folders</strong>, kept separately for banks and for wave files.</li>
+<li><strong>Nine new dark themes</strong>, with <strong>Xenodimensional Toxic Sludge</strong> as the default, and a <strong>125%</strong> default UI scale.</li>
+<li>Xenodimensional Audio branding, and fixes for truncated WAV files and for <strong>Open Wave</strong> changing the bank file name.</li>
+</ul>
+</li>
+</ul>
+<p class="page-break"></p>
+<h2>Getting started</h2>
+<h3>Installing on Windows</h3>
 <ol>
-<li>Draw samples on the waveform display using the drawing tools</li>
-<li>Draw harmonics on the spectrum display</li>
-<li>Load preset waveforms from the wave catalog</li>
-<li>Apply effects to wavetables</li>
-<li>Duplicate the wavetable to all slots in the bank</li>
-<li>Draw an effect across many wavetables in the bank</li>
-<li>Randomize one or all of the wavetables' effects</li>
-<li>Import audio and stretch/crop it into adjacent wavetables</li>
+<li>Download <code>WaveEdit-Xenodimensional-...-win-x64.zip</code> from the <a href="https://github.com/Xenodimensional/WaveEdit/releases">releases page</a>.</li>
+<li>Unzip it anywhere, for example into your Documents folder, and run <code>WaveEdit.exe</code> from the <code>WaveEdit</code> folder. Every DLL it needs is included; nothing is installed into Windows.</li>
+<li>The build is not code-signed, so Windows SmartScreen may warn you the first time. Choose <strong>More info &gt; Run anyway</strong>.</li>
 </ol>
-<p>Once you are satisfied with your bank using the bank visualization pages or audio preview, you can save it as a WAV file and load it by the E370 and E352 VCOs with a microSD card.
-You can share your favorite banks by submitting them to the <em>WaveEdit</em> Online database.</p>
-<h2>Audio Preview</h2>
-<p><img src="images/2017-10-18-112710_1021x63_scrot.png" alt=""></p>
-<p>At any time while using the program, you may preview the bank you are editing using the audio preview at the top of the user interface.
-If you have multiple audio devices on your computer, you may open the <strong>Audio Output</strong> menu item in the menu bar to select your preferred device.</p>
-<p>Click the <strong>Play</strong> checkbox or SPACE to begin previewing.
-The currently selected wavetable will play in a cycle at the configured <strong>Volume</strong> and <strong>Frequency</strong>.</p>
-<p>The <strong>Morph Z</strong> slider selects the position in Z space that is being previewed.
-At integer positions, the exact wavetable with an index corresponding to the exact Z value will be played.
-At numbers between integers, you will hear a blend of nearby wavetables.
-The <strong>Morph Z Speed</strong> slider affects the speed that the Morph Z parameter is automatically increasing.
-With it, you can modulate the Z position with a low-frequency saw wave to preview all wavetables in the bank over time.
-When the Grid XY View is selected, these two sliders will control the <strong>Morph X</strong> and <strong>Morph Y</strong> position instead.</p>
-<p>The <strong>Morph Interpolate</strong> checkbox enables smooth interpolation between adjacent wavetables.
-Disable this to use no interpolation and instead step/glitch the waveforms as you morph through the bank.</p>
+<p><em>WaveEdit</em> stores its settings (<code>ui.dat</code>) and an automatic backup of the current bank (<code>autosave.dat</code>) next to <code>WaveEdit.exe</code>. Keep the folder somewhere you can write to, and close the program normally so both files are saved. The next time you start it, your last bank, theme, UI scale and folders come back.</p>
+<h3>First launch</h3>
+<ul>
+<li>The interface starts at <strong>125%</strong> scale. Change it from the <strong>UI Scale</strong> menu; <strong>Auto</strong> follows your display's scaling. Your choice is remembered.</li>
+<li>The colour theme starts as <strong>Xenodimensional Toxic Sludge</strong>. Pick another from the <strong>Theme</strong> menu; it changes immediately and is remembered.</li>
+<li>Press <strong>F1</strong> at any time to open this manual.</li>
+</ul>
+<h2>Overview</h2>
+<p>A <em>WaveEdit</em> bank holds <strong>64 waves</strong>. Each wave is a single cycle of <strong>256, 512, 1024 or 2048 samples</strong>, chosen from <strong>Bank &gt; Samples per Wave</strong>.</p>
+<figure class="small"><img src="images/xeno/samples-per-wave.jpg"><figcaption>Bank > Samples per Wave.</figcaption></figure>
+<p>Changing the width resamples all 64 waves. Opening a mono bank WAV that contains exactly 64 waves of a supported width selects that width automatically.</p>
+<p>A wavetable oscillator plays one wave at a time and morphs between neighbours:</p>
+<ul>
+<li>In <strong>Z mode</strong> the 64 waves sit on a line, and the Z position morphs from wave 0 to wave 63.</li>
+<li>In <strong>XY mode</strong> the waves sit on an 8 x 8 grid and are morphed in two dimensions. Wave 0 is the top-left cell; waves run left to right along X, then down along Y.</li>
+</ul>
+<p>You can build a bank in many ways and combine them freely:</p>
+<ol>
+<li>Draw samples on the Waveform display with the drawing tools.</li>
+<li>Draw harmonics on the Harmonics display.</li>
+<li>Insert preset waves from the catalog, including the 32 Extended Shapes.</li>
+<li>Apply effects to waves, one at a time or across the bank in the Effect Editor.</li>
+<li>Duplicate a wave to every slot in the bank.</li>
+<li>Randomise effects across a selection, independently or incrementally.</li>
+<li>Reorder the bank by similarity, loudness, brightness and more.</li>
+<li>Import one or several audio files and stretch, crop or mix them into the bank.</li>
+</ol>
+<p>When you are happy with the bank, check it with the views and the audio preview, then save it as a WAV file with <strong>File &gt; Save Bank</strong>. The file can be loaded by the Synthesis Technology E370 and E352 (from a microSD card), by Ferry Island Modular's Four Seas, and by most software and hardware wavetable synthesizers that accept a WAV of consecutive single-cycle waves.</p>
+<h2>Menu bar</h2>
+<ul>
+<li><strong>File:</strong> <strong>New Bank</strong>, <strong>Open Bank</strong>, <strong>Save Bank</strong>, <strong>Save Bank As</strong>, <strong>Save Waves to Folder</strong> (writes each of the 64 waves as its own WAV file) and <strong>Quit</strong>.</li>
+<li><strong>Edit:</strong> <strong>Undo</strong>, <strong>Redo</strong> and <strong>Select All</strong>. Every edit, including bulk randomise, reorder and import, can be undone.</li>
+<li><strong>Bank:</strong> <strong>Reorder waves</strong> and <strong>Samples per Wave</strong>, described below.</li>
+<li><strong>Audio Output:</strong> choose the audio device used for the preview.</li>
+<li><strong>Theme:</strong> choose a colour theme.</li>
+<li><strong>UI Scale:</strong> <strong>Auto</strong> or a fixed scale from 100% to 300%.</li>
+<li><strong>Help:</strong> <strong>Manual PDF</strong> opens this manual; <strong>Webpage</strong> opens the Xenodimensional Audio edition on GitHub.</li>
+</ul>
+<h3>Remembered folders</h3>
+<p><em>WaveEdit</em> remembers two folders separately, and both are kept between sessions:</p>
+<ul>
+<li>The <strong>bank folder</strong>, used by <strong>Open Bank</strong>, <strong>Save Bank As</strong> and <strong>Save Waves to Folder</strong>.</li>
+<li>The <strong>wave-file folder</strong>, used by the Import page (<strong>Browse</strong>, <strong>Append WAV</strong>, dropped files and batch paths) and by <strong>Open Wave</strong> and <strong>Save Wave As</strong> in the wave context menu.</li>
+</ul>
+<p>Opening or saving a single wave no longer changes the file that <strong>Save Bank</strong> writes to.</p>
+<h2>Audio preview</h2>
+<p>The audio preview at the top of the window lets you hear the bank at any time while you edit.
+If you have several audio devices, choose one from the <strong>Audio Output</strong> menu.</p>
+<p>Click <strong>Play</strong> or press <strong>Space</strong> to start or stop the preview.
+The current wave plays as a continuous oscillator at the chosen <strong>Volume</strong> and <strong>Frequency</strong>.</p>
+<ul>
+<li><strong>Morph Z</strong> selects the position in the bank. At whole numbers you hear that wave exactly; between whole numbers you hear a blend of the two neighbouring waves.</li>
+<li><strong>Morph Z Speed</strong> moves Morph Z automatically, like a slow sawtooth LFO, so you can hear the whole bank sweep past.</li>
+<li><strong>Morph Interpolate</strong> blends smoothly between neighbouring waves. Turn it off to step between waves without blending, for a more glitchy, stepped sound.</li>
+</ul>
+<p>On the Grid XY View page the preview switches to XY mode and these controls are replaced by separate X axis and Y axis controls, described in that section.</p>
 <p class="page-break"></p>
 <h2>Pages</h2>
-<p>Immediately below the audio preview section are tabs which select the page of <em>WaveEdit</em> to be displayed.</p>
+<p>The tabs below the audio preview select the page. Press <strong>1</strong> to <strong>5</strong> to jump to a page, or drag a tab to change the order of the tabs.</p>
 <h3>Waveform Editor</h3>
-<p>In the Waveform Editor page, you can directly edit the samples of a wavetable, its harmonic spectrum, and the effects applied to it.</p>
-<p><img src="images/2017-10-18-011745_1024x768_scrot.png" alt=""></p>
-<p>You can interact with the <strong>Waveform</strong> and <strong>Harmonic</strong> display with the mouse, using the tools listed above it.
-The <strong>Pencil</strong> tool allows you to draw samples and harmonics directly on the displays.
-The <strong>Brush</strong> tool smoothly adjusts adjacent samples depending on the amount of time the mouse is held.
-To adjust a single sample without modifying adjacent samples, use the <strong>Grab</strong> tool.
-Use the <strong>Line</strong> tool to draw a straight line by dragging and the <strong>Erase</strong> tool to set samples and harmonics to zero as you drag across them.</p>
-<p>To the right of the tool selection, you can load a number of preset wavetables from the <code>catalog/</code> subfolders.
-You may customize these presets by adding WAV files with up to 2048 samples to a subfolder in the catalog.
-Catalog waves are resampled to the active bank width when inserted.
-You may even create new subfolders, optionally prefixing the filenames with numbers to alphabetically sort them.</p>
-<p>Below the Harmonic display are sliders to adjust the effect amount for the active wavetable.
-The meanings of the effects and effect buttons are described in the Effect Editor section.</p>
-<p>The Waveform display shows dots at each of the exact sample values in the wavetable and lines for the bandlimited waveform after effects are applied.
-The values of the dots will be saved to the WAV file during export, but the lines will be approximately what you hear at audio frequencies.
-The &quot;wiggles&quot; are a result of the <a href="https://en.wikipedia.org/wiki/Gibbs_phenomenon">Gibbs phenomenon</a> when applying a brickwall lowpass filter to the digital samples at the Nyquist frequency.
-This is why wavetables do not sound &quot;stepped&quot; when passed through a digital-to-analog converter.</p>
-<p>When the Waveform display is modified, the Harmonic display will update, and vise-versa.
-The first harmonic (index 0) of the Harmonic display corresponds to the DC offset of the wavetable, which is its average vertical offset from zero.
-When editing either the Waveform or Harmonic display, you are modifying pre-effect samples.
-If effects are applied to the wavetable, you will see &quot;ghost&quot; bars in the Harmonic display, representing the harmonics after post-processing is applied.</p>
-<p>The sidebar on the left displays which wavetable is selected.
-The Morph Z parameter is represented by a circle and can be dragged with the left mouse button.
-You can select a range of wavetables by left-clicking on the first wavetable in the desired range and Shift-clicking on the last wavetable.
-Right click your selection to display a context menu with options about the active wavetable or range of wavetables.
-To copy a selection of wavetables to a different location in the bank, Ctrl-click and drag the selection in the sidebar.
-Double-click on a wavetable to &quot;lock&quot; the Z parameter to the nearest wavetable index.</p>
-<p class="page-break"></p>
+<p>The Waveform Editor is where you edit one wave in detail: its samples, its harmonic spectrum and its effects.</p>
+<figure><img src="images/xeno/all-waves-selected.jpg"><figcaption>The Waveform Editor with every wave selected. Each wave in the sidebar glows, and the current wave (0) has the brightest outline.</figcaption></figure>
+<h4>Drawing tools</h4>
+<p>You edit the <strong>Waveform</strong> and <strong>Harmonics</strong> displays with the mouse, using the tool chosen above them.</p>
+<ul>
+<li><strong>Pencil</strong> draws samples or harmonic levels directly.</li>
+<li><strong>Brush</strong> smoothly pushes nearby samples towards the mouse; the longer you hold, the stronger the effect.</li>
+<li><strong>Grab</strong> moves one sample at a time without touching its neighbours.</li>
+<li><strong>Line</strong> draws a straight line between where you press and where you release.</li>
+<li><strong>Eraser</strong> sets samples or harmonics to zero as you drag.</li>
+</ul>
+<h4>Catalog buttons</h4>
+<p>The buttons to the right of the tools (<strong>Clear</strong>, <strong>Digital</strong>, <strong>Analog</strong>, <strong>FM</strong>, <strong>Glitch</strong> and <strong>Extended Shapes</strong>) insert a preset wave into the current wave. Each button opens a list read from the matching subfolder of <code>catalog/</code>.
+Catalog waves are resampled to the bank's width when inserted.
+You can add your own WAV files (up to 2048 samples) to any subfolder, or create a new subfolder for a new button. Prefix file names with numbers to control their order.</p>
+<figure><img src="images/xeno/extended-shapes.jpg"><figcaption>The Extended Shapes catalog.</figcaption></figure>
+<p><strong>Extended Shapes</strong> (new in this edition) holds 32 procedurally generated shapes: Sine, Triangle, Saw Up, Saw Down, Square, Pulse 10%, 25% and 75%, Half Sine, Full Rectified, Organ, Odd Harmonics, Even Harmonics, Hollow, FM 2:1, 3:1 and 5:2, Phase Distorted, Folded Sine, Chirp, Ring 3:5, Windowed Sine, Staircase, Exponential Ramp, Log Ramp, Gaussian Pulse, Formant 3, Formant 7, Soft Square, Dual Saw, Sync 3.5 and Seeded Noise. They are generated at full resolution and resampled to the bank's width, so they stay clean at any width.</p>
+<h4>Wave buttons</h4>
+<p>The two rows above the Waveform display act on the current wave or the selection:</p>
+<ul>
+<li><strong>Cycle</strong> removes the jump between the last and first sample by tilting the whole wave, so it loops without a click.</li>
+<li><strong>Normalize</strong> adjusts gain and DC offset so the wave reaches exactly -1 and +1.</li>
+<li><strong>Randomise</strong> gives random values to the effects enabled in the randomisation settings, for every selected wave.</li>
+<li><strong>Reset</strong> sets every effect to zero but keeps the drawn wave.</li>
+<li><strong>Bake</strong> makes the processed wave the new drawn wave and resets the effects.</li>
+<li><strong>Randomise Incremental</strong>, <strong>Randomise settings</strong> and <strong>Amount</strong> are described under <em>Randomising effects</em> below.</li>
+</ul>
+<h4>Waveform and Harmonics displays</h4>
+<p>The <strong>Waveform</strong> display shows a dot for each stored sample and a line for the band-limited wave after effects.
+The dots are what is saved to the WAV file; the line is close to what you hear at audio frequencies.
+The small ripples in the line are the <a href="https://en.wikipedia.org/wiki/Gibbs_phenomenon">Gibbs phenomenon</a>, caused by band-limiting the samples at the Nyquist frequency. This is why wavetables do not sound &quot;stepped&quot; when they are played back.</p>
+<p>Editing the Waveform updates the <strong>Harmonics</strong> display, and editing the Harmonics updates the Waveform.
+Harmonic 0 is the DC offset, the wave's average distance from zero.
+You always edit the wave <em>before</em> effects. When effects are applied, lighter &quot;ghost&quot; bars in the Harmonics display show the spectrum <em>after</em> effects.</p>
+<p>Below the displays are sliders for the current wave's twelve <strong>Effects</strong>. They are explained in the Effect Editor section.</p>
+<h4>Selecting waves</h4>
+<p>The sidebar on the left lists the 64 waves. The circle shows the Morph Z position; drag it to move through the bank.</p>
+<ul>
+<li><strong>Click</strong> a wave to make it the current wave.</li>
+<li><strong>Shift-click</strong> another wave to select the range between them.</li>
+<li><strong>Select all waves</strong> (at the top of the sidebar), <strong>Edit &gt; Select All</strong> or <strong>Ctrl+A</strong> selects the whole bank <em>without</em> changing the current wave. The button then reads <strong>All waves selected</strong>, every wave glows, and the current wave keeps a brighter highlight. Clicking any wave ends the select-all state.</li>
+<li><strong>Ctrl-drag</strong> a selection to copy it to another position in the bank.</li>
+<li><strong>Double-click</strong> a wave to lock Morph Z to it.</li>
+<li>The <strong>arrow keys</strong> move the current wave up and down the bank (and around the grid in Grid XY View).</li>
+</ul>
+<h4>Wave context menu</h4>
+<p>Right-click a wave or selection to open its menu.</p>
+<figure class="small"><img src="images/xeno/wave-context-menu.jpg"><figcaption>The wave context menu with every wave selected.</figcaption></figure>
+<ul>
+<li><strong>For the selection:</strong> <strong>Clear</strong>, <strong>Randomize Effects</strong> (<strong>R</strong>), <strong>Randomise Incremental</strong> and <strong>Randomisation effects</strong> (a submenu with the same effect checkboxes and Amount as <strong>Randomise settings</strong>).</li>
+<li><strong>For the current wave:</strong> <strong>Copy</strong>, <strong>Cut</strong>, <strong>Paste</strong>, <strong>Open Wave</strong> and <strong>Save Wave As</strong>.</li>
+<li><strong>For the bank:</strong> <strong>Duplicate To All</strong> (copy the current wave to all 64 slots), <strong>Shuffle Bank</strong> and <strong>Clear All</strong>.</li>
+</ul>
+<h3>Randomising effects</h3>
+<p>Randomising is a quick way to find new material. In this edition both random modes use the same list of participating effects, and only those effects are changed. Everything else is left exactly as it was: the drawn wave, the other effects, and the Cycle and Normalize settings.</p>
+<figure class="small"><img src="images/xeno/randomise-settings.jpg"><figcaption>Randomise settings. This screenshot shows a custom choice of effects; by default only Phase Shift, Harmonic Shift and Comb Filter are ticked.</figcaption></figure>
+<p><strong>Randomise settings</strong> opens a panel with:</p>
+<ul>
+<li><strong>All</strong> and <strong>None</strong>, and a checkbox for each of the twelve effects. The defaults are <strong>Phase Shift</strong>, <strong>Harmonic Shift</strong> and <strong>Comb Filter</strong>, which add movement and colour without large level changes.</li>
+<li><strong>Incremental amount</strong>, also shown as <strong>Amount</strong> next to the button. The default is <strong>0.069</strong>.</li>
+</ul>
+<figure class="small"><img src="images/xeno/randomisation-effects-menu.jpg"><figcaption>The same settings in the wave context menu.</figcaption></figure>
+<p><strong>Randomise</strong> (or <strong>R</strong>) gives each selected wave its own random values for the participating effects, using <em>WaveEdit</em>'s sparse random distribution, so roughly half of them land on zero.</p>
+<p><strong>Randomise Incremental</strong> creates a smooth, evolving bank instead of unrelated waves:</p>
+<ol>
+<li>It starts at the current wave and walks across the selection towards the other end.</li>
+<li>At each wave it picks a new random target for every participating effect, then moves from the <em>previous</em> wave's value towards that target by <strong>Amount</strong>.</li>
+<li>At <strong>Amount 0</strong> every selected wave gets the same values. At <strong>Amount 1</strong> every wave is independent, like plain Randomise. Small amounts such as the default 0.069 give a gradual drift that sounds good when morphed.</li>
+</ol>
+<p>When the whole bank is selected, Randomise Incremental walks <em>outwards</em> from the current wave in both directions, so the current wave sits in the middle of a smooth sweep. To start a sweep from wave 0, make wave 0 the current wave first.</p>
+<p>Each randomise is a single undo step.</p>
 <h3>Effect Editor</h3>
-<p>In the Effect Editor page, you can modify in bulk the effect magnitudes of all wavetables in a bank.</p>
-<p><img src="images/2017-10-18-011843_1024x768_scrot.png" alt=""></p>
-<p>For each effect, you can increase/decrease the average value of the effect magnitudes of all wavetables at once using the <strong>Average</strong> slider.
-Beneath it, the actual magnitudes of the effect for each of the wavetables are shown in a bar display.
-You can edit this bar display much like in the Harmonic Editor, using the editing tools at the top of the page.
-The effects are as follows.</p>
+<p>The Effect Editor shows one effect at a time for every wave in the bank, so you can shape how an effect changes across the bank.</p>
+<figure><img src="images/xeno/effect-editor.jpg"><figcaption>The Effect Editor after Randomise Incremental. Phase Shift and Comb Filter drift smoothly from wave to wave.</figcaption></figure>
+<p>For each effect, the <strong>Average</strong> slider raises or lowers the effect for all waves at once. The bar display beneath it shows each wave's value; draw on it with the tools at the top of the page, just as on the Harmonics display.
+The effects are applied in this order:</p>
 <ul>
-<li><strong>Pre-Gain</strong> applies gain to the signal before any effects are applied.</li>
-<li><strong>Phase Shift</strong> shifts the waveform in time, which is seen as a horizontal shift in the Waveform display.</li>
-<li><strong>Harmonic Shift</strong> rotates the phase of each harmonic equally. Like Phase Shift, this effect has no effect on sound unless effects are applied later in the effects chain.</li>
-<li><strong>Comb Filter</strong> copies and delays the signal with feedback. This is similar to using a very short delay effect processor. The volume level may decrease significantly with this effect, depending on your waveform, so it is useful to apply pre- or post-gain or to Normalize the final signal.</li>
-<li><strong>Ring Modulation</strong> multiplies the signal by a sine wave at an adjustable frequency.</li>
-<li><strong>Chebyshev Wavefolding</strong> applies a modified Chebyshev function to the incoming signal, which increases the level of small samples and soft-clips large samples.</li>
-<li><strong>Sample &amp; Hold</strong> keeps the sample constant for an adjustable amount of time, resulting in a stepped wavetable and extra higher harmonics.</li>
-<li><strong>Quantization</strong> reduces the bit-rate of the waveform, giving a similar stepping effect as Sample &amp; Hold.</li>
-<li><strong>Slew Limiter</strong> clamps the derivative of the signal to maximum and minimum values, resulting in a sort of lowpass filter in some cases and a source of higher harmonics in others (for example when slew-limiting a sine wave).</li>
-<li><strong>Lowpass Filter</strong> applies a brickwall filter to the harmonics to filter harmonics higher than an adjustable threshold.</li>
-<li><strong>Highpass Filter</strong> does the same but filters low harmonics.</li>
-<li><strong>Post-Gain</strong> applies gain to the final post-processed signal.</li>
+<li><strong>Pre-Gain</strong> amplifies the wave before any other effect.</li>
+<li><strong>Phase Shift</strong> moves the wave in time, which appears as a sideways shift. On its own it does not change the sound, but it changes how later effects respond.</li>
+<li><strong>Harmonic Shift</strong> rotates the phase of every harmonic equally. Like Phase Shift, it is mainly audible through the effects that follow it.</li>
+<li><strong>Comb Filter</strong> adds a delayed, fed-back copy of the wave, like a very short delay. It can lower the level a lot, so use Pre-Gain, Post-Gain or Normalize afterwards.</li>
+<li><strong>Ring Modulation</strong> multiplies the wave by a sine wave of adjustable frequency.</li>
+<li><strong>Chebyshev Wavefolding</strong> applies a modified Chebyshev function that boosts small samples and soft-clips large ones.</li>
+<li><strong>Sample &amp; Hold</strong> holds each sample for an adjustable time, giving a stepped wave with extra high harmonics.</li>
+<li><strong>Quantization</strong> reduces the bit depth, which also gives a stepped sound.</li>
+<li><strong>Slew Limiter</strong> limits how fast the wave can change. It can act like a lowpass filter, or add harmonics (for example on a sine wave).</li>
+<li><strong>Lowpass Filter</strong> removes harmonics above an adjustable point.</li>
+<li><strong>Highpass Filter</strong> removes harmonics below an adjustable point.</li>
+<li><strong>Post-Gain</strong> amplifies the final processed wave.</li>
 </ul>
-<p>At the bottom of the page (and on the bottom of the Waveform Editor page), a number of buttons can change the state of the wavetables' effects.</p>
-<ul>
-<li><strong>Normalize</strong> automatically adjusts the final gain and DC offset so that the minimum and maximum samples are at -1 and 1, respectively.</li>
-<li><strong>Cycle</strong> removes the &quot;jump&quot; from the last sample to the first when the wavetable is cycled by applying a gradual slope to all of the samples.</li>
-<li><strong>Randomize</strong> sets the effect magnitudes to random values, which can be helpful when you need inspiration.</li>
-<li><strong>Reset</strong> sets all effect magnitudes to zero but leaves the pre-processed waveform intact.</li>
-<li><strong>Bake</strong> applies the post-processed waveforms to become the new pre-processed waveforms, and sets all effect magnitudes to zero.</li>
-</ul>
-<p>After all effects are applied to each wavetable, the post-processor checks that the values are between -1 and 1 and clips values outside that range.
-Adjusting the gains or using the Normalize feature can prevent this from happening.</p>
-<p class="page-break"></p>
+<p>After processing, any value outside -1 to +1 is clipped. Lower the gains or use Normalize to avoid this.
+The Effect Editor also has its own <strong>Randomise</strong> button, which randomises the participating effects across the whole bank, and a <strong>Randomise Incremental</strong> button, which works on the selection as described above.</p>
 <h3>Grid XY View</h3>
-<p>The Grid XY View page allows you to visualize and interact with the bank in two dimensions, using XY coordinates instead of Z.</p>
-<p><img src="images/2017-10-18-011858_1024x768_scrot.png" alt=""></p>
-<p>While on this page, the audio preview switches to XY mode and the Morph sliders allow you to change the X and Y morphing position.
-The grid allows you to interact with the bank in exactly the same way as in the sidebar of the Waveform Editor page.
-You can select a wavetable or range of wavetables, copy them to a different position, right-click on the grid, and clear, randomize, and copy/paste wavetables.</p>
-<p class="page-break"></p>
+<p>The Grid XY View shows the bank as an 8 x 8 grid and previews it in two dimensions.</p>
+<figure><img src="images/xeno/grid-xy-view.jpg"><figcaption>Grid XY View with separate X axis and Y axis controls.</figcaption></figure>
+<p>The grid works like the sidebar: click, Shift-click, Ctrl-drag and right-click all behave the same, and <strong>Select all waves</strong> sits above the grid.</p>
+<p>While this page is open the preview switches to XY mode, and the controls at the top change to one row per axis:</p>
+<ul>
+<li><strong>Play</strong> (on each axis row) scans that axis back and forth automatically. X and Y can scan independently. The main <strong>Play</strong> checkbox still turns the sound on and off.</li>
+<li><strong>Morph</strong> on each axis chooses smooth blending between neighbouring columns or rows, or stepped selection.</li>
+<li><strong>Position</strong> sets the axis position by hand. It keeps working while that axis scans.</li>
+<li><strong>Morph speed</strong> sets that axis's scan rate from 0 to 10 Hz (full back-and-forth cycles per second).</li>
+</ul>
+<p>Scanning X slowly and Y quickly, for example, sweeps across rows while flickering between them, a good way to hear how a bank behaves on a two-dimensional oscillator such as Four Seas.</p>
 <h3>Waterfall View</h3>
-<p>The Waterfall View page allows you to visualize all wavetables simultaneously in Z morphing mode.</p>
-<p><img src="images/2017-10-18-011933_1024x768_scrot.png" alt=""></p>
-<p>The <strong>Scale</strong> slider adjusts the vertical exaggeration of the waterfall plot, and the <strong>Angle</strong> slider rotates the plot in 3D.
-You can click and drag on the waterfall plot to set the Z morphing position and right-click a wave for a context menu.</p>
-<p class="page-break"></p>
+<p>The Waterfall View draws all 64 waves at once as a 3D landscape in Z order.</p>
+<figure><img src="images/xeno/waterfall-view.jpg"><figcaption>Waterfall View. The highlighted line is the current Morph Z position.</figcaption></figure>
+<p><strong>Scale</strong> sets the height of the waves and <strong>Angle</strong> tilts the view.
+Click and drag on the plot to set Morph Z, or right-click a wave for its context menu.</p>
 <h3>Import</h3>
-<p>The Import page is useful for creating banks based on audio files you may have in your collection.</p>
-<p><img src="images/2017-10-18-012040_1024x768_scrot.png" alt=""></p>
-<p>To import an audio file, click <strong>Browse</strong> near the top.
-Only WAV files can be selected, and they must be a reasonable length, approximately between 32 and 16,000,000 samples
-Once loaded, the waveform of the audio file will appear in the <strong>Imported Audio Preview</strong> display.
-The <strong>Bank Preview</strong> displays all 64 consecutive wavetables in the bank.
-You can click and drag the Imported Audio Preview and Bank Preview waveforms to re-align the file, resulting in a change to the Offset parameter, explained below.
-Before importing the file to your current bank, you can modify the following parameters to change the scaling and behavior of the file.</p>
+<p>The Import page turns audio you already have into a bank.</p>
+<figure><img src="images/xeno/import.jpg"><figcaption>The Import page with a WAV file loaded.</figcaption></figure>
+<h4>Loading audio</h4>
 <ul>
-<li><strong>Gain</strong>, <strong>Reset Gain</strong>, and <strong>Normalize</strong> adjust the volume of the audio file before importing.</li>
-<li><strong>Offset</strong> adjusts the horizontal position of the audio file when placed in the bank.</li>
-<li><strong>Zoom</strong> stretches the file by slowing down or speeding up the time before being placed in the bank. <strong>Zoom 1:1</strong> sets the zoom level to 100%, corresponding to equal-sample matching between the bank and imported audio. <strong>Zoom Fit</strong> sets the zoom so that the audio file stretches exactly to the size of the bank. Use <strong>Snap to Power of 2</strong> to lock the zoom level to ...12.5%, 25%, 50%, 100%, 200%, 400%, 800%, and so on. This is useful when importing wavetables from other software with different wavetable sizes.</li>
-<li><strong>Left Trim</strong> and <strong>Right Trim</strong> cut away the imported audio by a certain amount to restrict it to a range of wavetables. Use <strong>Snap Trim</strong> to lock the numbers to integers corresponding to wavetable indices.</li>
+<li><strong>Browse</strong> loads one WAV file and replaces anything already loaded.</li>
+<li><strong>Append WAV</strong> adds another file to the end of what is loaded.</li>
+<li><strong>Batch paths</strong> opens a box where you paste a list of file paths, one per line. They are loaded in the order listed, which is the most reliable way to control the order.</li>
+<li><strong>Drag and drop</strong> one or more WAV files onto the window to load them as a group. The order of dropped files is decided by your operating system, so use Batch paths when order matters.</li>
 </ul>
-<p>You can mix the imported audio into your existing bank with the following methods.</p>
+<p>Several files are joined end to end, in order, into one stream, without matching sample rates, which suits raw single-cycle and wavetable files. <strong>Source files (in order)</strong> lists what is loaded. The total is limited to about 13 million samples. If a file fails to load, the previous audio stays loaded, and truncated or damaged WAV files no longer hang the program.</p>
+<p>The <strong>Imported Audio Preview</strong> shows the loaded audio and the <strong>Bank Preview</strong> shows how it will lie across the 64 waves. Drag either preview sideways to realign the audio (this changes <strong>Offset</strong>).</p>
+<h4>Fitting the audio</h4>
 <ul>
-<li><strong>Replace All</strong> clears the entire bank, leaving only the imported audio after clicking Import.</li>
-<li><strong>Replace Partial</strong> clears only the portion of the bank overwritten by the audio before importing.</li>
-<li><strong>Mix</strong> sums the existing bank wavetables with the imported audio.</li>
-<li><strong>Ring Modulate</strong> multiplies the existing bank with the audio. Note that the wavetables outside the audio's position are cleared, since the samples are multiplied by the audio at that point, which is zero.</li>
+<li><strong>Gain</strong>, <strong>Reset Gain</strong> and <strong>Normalize</strong> set the level of the audio before import.</li>
+<li><strong>Offset</strong> moves the audio sideways within the bank.</li>
+<li><strong>Zoom</strong> stretches or squeezes the audio in time. <strong>Zoom 1:1</strong> matches one audio sample to one wave sample. <strong>Zoom Fit</strong> stretches the audio to fill the bank exactly. <strong>Snap to Power of 2</strong> locks Zoom to 12.5%, 25%, 50%, 100%, 200% and so on, which is useful for wavetables made in other software at a different wave size.</li>
+<li><strong>Left Trim</strong> and <strong>Right Trim</strong> limit the audio to a range of waves. <strong>Snap Trim</strong> locks them to whole wave numbers.</li>
 </ul>
-<p>Finally, click <strong>Import</strong> to finalize the parameters to continue working on the bank in other pages, or <strong>Clear</strong> to unload the audio and start over.</p>
+<h4>Combining with the bank</h4>
+<ul>
+<li><strong>Replace All</strong> clears the whole bank and keeps only the imported audio.</li>
+<li><strong>Replace Partial</strong> clears only the waves the audio covers.</li>
+<li><strong>Mix</strong> adds the audio to the existing waves.</li>
+<li><strong>Ring Modulate</strong> multiplies the existing waves by the audio. Waves outside the audio become silent, because they are multiplied by zero.</li>
+</ul>
+<p>Click <strong>Import</strong> to apply (a single undo step), or <strong>Cancel</strong> to unload the audio.</p>
+<h2>Reordering waves</h2>
+<p><strong>Bank &gt; Reorder waves</strong> rearranges the waves in the bank. Each wave moves with all of its effect settings.</p>
+<figure class="small"><img src="images/xeno/reorder-waves.jpg"><figcaption>Bank > Reorder waves.</figcaption></figure>
+<ul>
+<li><strong>Selected range only:</strong> when ticked, only the selected waves are reordered; otherwise the whole bank is.</li>
+<li><strong>Waveform similarity</strong> starts from the current wave and repeatedly picks the most similar remaining wave by shape. It is sensitive to phase.</li>
+<li><strong>Spectral similarity</strong> does the same using the harmonic content, ignoring phase, so waves that <em>sound</em> alike end up together.</li>
+<li><strong>RMS: quiet to loud</strong> and <strong>RMS: loud to quiet</strong> sort by average loudness.</li>
+<li><strong>Peak: quiet to loud</strong> sorts by the highest sample.</li>
+<li><strong>Brightness: dark to bright</strong> and <strong>Brightness: bright to dark</strong> sort by the balance of high to low harmonics.</li>
+<li><strong>Zero crossings: low to high</strong> sorts from simple to busy waves.</li>
+<li><strong>Reverse</strong> reverses the order.</li>
+<li><strong>Shuffle</strong> randomises the order.</li>
+</ul>
+<p>The similarity orders are a quick, practical approximation rather than the mathematically shortest path. Reordering is one undo step, and the selection stays on the same positions afterwards.</p>
+<p>A good workflow for a smooth morphing bank is: import or generate 64 waves, choose <strong>Spectral similarity</strong> to put related timbres together, then use <strong>Randomise Incremental</strong> to add gentle movement.</p>
+<h2>Themes and display</h2>
+<p>The <strong>Theme</strong> menu includes the themes from the Ferry Island Modular version (including Catppuccin, Darcula, Dracula, Gruvbox Dark Medium, Nord, One Dark, Solarized and Tokyo Night) and nine new dark themes added in this edition:</p>
+<ul>
+<li><strong>Xenodimensional Toxic Sludge</strong> (the default): dark grey with muted lime, and a darker green outline around buttons and checkboxes.</li>
+<li><strong>Xenodimensional Nebula</strong>, <strong>Xenodimensional Abyss</strong> and <strong>Xenodimensional Ember</strong>.</li>
+<li><strong>Monokai</strong>, <strong>Gruvbox Dark Hard</strong>, <strong>Rose Pine</strong>, <strong>Everforest Dark</strong> and <strong>Kanagawa</strong>.</li>
+</ul>
+<p>Themes are YAML files in the <code>themes/</code> folder using the base16 format. You can add your own; the optional <code>frameBorder:</code> key sets the outline colour of buttons and checkboxes.</p>
+<p>The <strong>UI Scale</strong> menu sets the size of the whole interface. <strong>Auto</strong> follows the display's scaling; the fixed settings range from 100% to 300%. The default is 125%. The <code>WAVEEDIT_UI_SCALE</code> environment variable can also set the scale when the menu is on Auto.</p>
 <p class="page-break"></p>
-<h3>WaveEdit Online</h3>
-<p>The WaveEdit Online page allows you to download banks created by others and share your own on an online database.</p>
-<p><img src="images/2017-10-18-200323_1024x768_scrot.png" alt=""></p>
-<p>The <em>WaveEdit Online</em> database stores entire banks which users have shared to the public.</p>
-<p>You can scroll through the pages of banks, or search using keywords in the search box.
-To try a bank you are interested in, click <strong>Load Bank</strong>.
-Note that this replaces the current bank, although you can undo the action with Edit &gt; Undo.
-After loading a bank, you can preview it without leaving the WaveEdit Online page using the Morph Z and Morph Z Speed sliders in the audio preview as usual.</p>
-<p>If you would like to share your currently-loaded bank with others, click <strong>Upload Current Bank</strong>.
-A popup window will display with a form with Title, Author, and optional Notes text boxes.
-After clicking Upload, the bank will be sent to the server and will appear in the list after it has been approved by a <em>WaveEdit Online</em> moderator.
-Note that by uploading your bank, you agree to release the bank into the public domain (CC0 license).</p>
-<p class="page-break"></p>
-<h2>Key Commands</h2>
-<p>The most efficient way to use <em>WaveEdit</em> is with a combination of mouse actions and key commands.
-Many of these key commands are listed in the menu bar and context menu, but here is a complete list for your convenience.</p>
+<h2>Key commands</h2>
+<p>The quickest way to work is with the mouse and keyboard together. Most of these commands also appear in the menus.</p>
 <table>
 <thead>
 <tr>
-<th>Key Command</th>
+<th>Command</th>
 <th>Mac</th>
 <th>Windows / Linux</th>
 </tr>
@@ -295,24 +532,24 @@ Many of these key commands are listed in the menu bar and context menu, but here
 <td>Ctrl+V</td>
 </tr>
 <tr>
-<td>Clear Wave</td>
+<td>Clear Selection</td>
 <td>Delete/Backspace</td>
 <td>Delete</td>
 </tr>
 <tr>
-<td>Randomize Effects</td>
+<td>Randomise Effects</td>
 <td>R</td>
 <td>R</td>
 </tr>
 <tr>
-<td>Toggle Preview Audio</td>
+<td>Play / Stop Preview</td>
 <td>Space</td>
 <td>Space</td>
 </tr>
 <tr>
-<td>Navigate Bank/Grid</td>
-<td>Up/Down/Left/Right</td>
-<td>Up/Down/Left/Right</td>
+<td>Move Through Bank or Grid</td>
+<td>Arrow keys</td>
+<td>Arrow keys</td>
 </tr>
 <tr>
 <td>Waveform Editor</td>
@@ -340,12 +577,22 @@ Many of these key commands are listed in the menu bar and context menu, but here
 <td>5</td>
 </tr>
 <tr>
-<td>WaveEdit Online</td>
-<td>6</td>
-<td>6</td>
+<td>Open this Manual</td>
+<td>F1</td>
+<td>F1</td>
 </tr>
 </tbody>
 </table>
+<h2>Credits and licence</h2>
+<p><em>WaveEdit</em> was written by Andrew Belt for Synthesis Technology. The maintained fork is by Ferry Island Modular. The Xenodimensional Audio edition is by Xenodimensional Audio.
+All versions are free software under the GNU General Public License; see <code>LICENSE.txt</code> in the program folder.
+The Inter, JetBrains Mono and Montserrat fonts are used under the SIL Open Font License.</p>
+<ul>
+<li>Original: <a href="https://github.com/AndrewBelt/WaveEdit">github.com/AndrewBelt/WaveEdit</a></li>
+<li>Ferry Island Modular: <a href="https://github.com/Ferry-Island-Modular/WaveEdit">github.com/Ferry-Island-Modular/WaveEdit</a></li>
+<li>Xenodimensional Audio edition: <a href="https://github.com/Xenodimensional/WaveEdit">github.com/Xenodimensional/WaveEdit</a></li>
+</ul>
 
+    </main>
   </body>
 </html>
