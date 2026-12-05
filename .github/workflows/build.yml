@@ -2,10 +2,10 @@ name: build
 
 on:
   push:
-    branches: [master, main]
+    branches: [master, main, waveedit-extended-test1]
     tags: ['v*']
   pull_request:
-    branches: [master, main]
+    branches: [master, main, waveedit-extended-test1]
   workflow_dispatch:
 
 jobs:
@@ -130,7 +130,7 @@ jobs:
           done
           kill "$pid" 2> /dev/null || true
           cat mac-smoke.log
-          grep -F "theme: loaded 12 theme(s)" mac-smoke.log
+          grep -F "theme: loaded $(ls themes/*.yaml | wc -l | tr -d ' ') theme(s)" mac-smoke.log
 
       # Pin a dated linuxdeploy release, not the rolling "continuous" tag:
       # continuous is rebuilt upstream at will, which silently invalidates a
@@ -162,7 +162,7 @@ jobs:
           set -e
           cat appimage-smoke.log
           test "$status" -eq 124
-          grep -F "theme: loaded 12 theme(s)" appimage-smoke.log
+          grep -F "theme: loaded $(ls themes/*.yaml | wc -l | tr -d ' ') theme(s)" appimage-smoke.log
 
       - name: Smoke-test AppImage at 2x UI scale (Linux)
         if: matrix.arch == 'lin'
@@ -217,6 +217,13 @@ jobs:
         run: |
           cd dist/WaveEdit
           status=0
+          # Loaded at runtime (sdl2-compat dlopens SDL3), so imports don't list them.
+          for dep in SDL3.dll libsamplerate-0.dll; do
+            if [ -f "/mingw64/bin/$dep" ] && [ ! -f "$dep" ]; then
+              echo "ERROR: $dep is not bundled"
+              status=1
+            fi
+          done
           for f in *.exe *.dll; do
             for dep in $(objdump -p "$f" | awk '/DLL Name/{print $3}'); do
               if [ -f "/mingw64/bin/$dep" ] && [ ! -f "$dep" ]; then
@@ -250,7 +257,8 @@ jobs:
           }
           Stop-Process -Id $p.Id -Force
           Get-Content win-smoke.log
-          if (-not (Select-String -Path win-smoke.log -Pattern "theme: loaded 12 theme")) {
+          $themeCount = (Get-ChildItem themes\*.yaml).Count
+          if (-not (Select-String -Path win-smoke.log -SimpleMatch -Pattern "theme: loaded $themeCount theme")) {
             throw "theme load line missing from stderr log"
           }
 
@@ -296,10 +304,14 @@ jobs:
             sha256sum WaveEdit-* > SHA256SUMS
           )
 
-      - name: Create draft release
+      - name: Create draft release (or add to the existing one)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view "${{ github.ref_name }}" > /dev/null 2>&1; then
+            gh release upload "${{ github.ref_name }}" release-assets/* --clobber
+            exit 0
+          fi
           release_args=(
             --draft
             --generate-notes

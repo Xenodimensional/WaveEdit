@@ -175,6 +175,11 @@ else ifeq ($(ARCH),win)
 	# freetype's and libsndfile's dependency trees.
 	ldd WaveEdit.exe | grep -io '/mingw64/bin/[^ ]*\.dll' | sort -u \
 		| xargs -I{} cp {} dist/WaveEdit
+	# ldd misses DLLs loaded at runtime: sdl2-compat's SDL2.dll dlopens
+	# SDL3.dll, and libsamplerate is not always listed.
+	for dll in SDL3.dll libsamplerate-0.dll; do \
+		if [ -f /mingw64/bin/$$dll ]; then cp /mingw64/bin/$$dll dist/WaveEdit; fi; \
+	done
 endif
 	cd dist && zip -9 -r WaveEdit-$(VERSION)-$(ARCH).zip WaveEdit
 
@@ -188,7 +193,7 @@ appimage: WaveEdit
 	mkdir -p $(APPIMAGE_DIR)/apprun-hooks
 	cp WaveEdit $(APPIMAGE_DIR)/usr/bin
 	cp -R banks catalog fonts themes $(APPIMAGE_DIR)/usr/share/waveedit
-	cp logo-dark.png logo-light.png doc/manual.pdf LICENSE* $(APPIMAGE_DIR)/usr/share/waveedit
+	cp logo-dark.png logo-light.png logo-icon.png doc/manual.pdf LICENSE* $(APPIMAGE_DIR)/usr/share/waveedit
 	cp packaging/linux/appimage-resource-dir.sh $(APPIMAGE_DIR)/apprun-hooks
 	LDAI_OUTPUT=$(APPIMAGE_OUTPUT) LINUXDEPLOY_OUTPUT_VERSION=$(VERSION) $(LINUXDEPLOY) \
 		--appdir $(APPIMAGE_DIR) \
