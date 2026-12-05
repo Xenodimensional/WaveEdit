@@ -328,6 +328,15 @@ void renderBankGrid(const char *name, float height, int gridWidth, float *gridX,
 		}
 		ImGui::RenderFrame(cellBox.Min, cellBox.Max, col, true, ImGui::GetStyle().FrameRounding);
 
+		if(j==selectedId) {
+			const ImVec4 accent=ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
+			for(int glow=4;glow>=1;--glow) {
+				ImVec4 color=accent; color.w=0.10f+0.05f*(4-glow);
+				const float inset=glow*0.7f;
+				window->DrawList->AddRect(cellBox.Min+ImVec2(inset,inset),cellBox.Max-ImVec2(inset,inset),ImGui::ColorConvertFloat4ToU32(color),style.FrameRounding,0,2.f);
+			}
+			window->DrawList->AddRect(cellBox.Min+ImVec2(1,1),cellBox.Max-ImVec2(1,1),ImGui::GetColorU32(ImGuiCol_CheckMark),style.FrameRounding,0,1.5f);
+		}
 		// Draw lines
 		ImGui::PushClipRect(cellBox.Min, cellBox.Max, true);
 		ImVec2 lastPos;

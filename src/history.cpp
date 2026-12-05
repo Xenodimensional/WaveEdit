@@ -63,6 +63,12 @@ void historyPush() {
 	previousTime = time;
 }
 
+void historyPushDiscrete() {
+	previousTime = -INFINITY;
+	historyPush();
+	previousTime = -INFINITY;
+}
+
 void historyUndo() {
 	if (currentIndex >= 1) {
 		currentIndex--;

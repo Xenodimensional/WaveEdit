@@ -10,6 +10,7 @@ float playFrequencySmooth = playFrequency;
 bool playModeXY = false;
 bool playEnabled = false;
 bool morphInterpolate = true;
+std::atomic<bool> morphInterpolateX(true), morphInterpolateY(true);
 float morphX = 0.0;
 float morphY = 0.0;
 float morphZ = 0.0;
@@ -32,18 +33,13 @@ long srcCallback(void *cb_data, float **data) {
 	const int inLen = 64;
 	static float in[inLen];
 	for (int i = 0; i < inLen; i++) {
-		if (morphInterpolate) {
-			const float lambdaMorph = fminf(0.1 / playFrequencySmooth, 0.5);
-			morphXSmooth = crossf(morphXSmooth, clampf(morphX, 0.0, BANK_GRID_WIDTH - 1), lambdaMorph);
-			morphYSmooth = crossf(morphYSmooth, clampf(morphY, 0.0, BANK_GRID_HEIGHT - 1), lambdaMorph);
-			morphZSmooth = crossf(morphZSmooth, clampf(morphZ, 0.0, BANK_LEN - 1), lambdaMorph);
-		}
-		else {
-			// Snap X, Y, Z
-			morphXSmooth = roundf(morphX);
-			morphYSmooth = roundf(morphY);
-			morphZSmooth = roundf(morphZ);
-		}
+		const float lambdaMorph = fminf(0.1 / playFrequencySmooth, 0.5);
+		const float x = clampf(morphX, 0.f, BANK_GRID_WIDTH-1.f);
+		const float y = clampf(morphY, 0.f, BANK_GRID_HEIGHT-1.f);
+		const float z = clampf(morphZ, 0.f, BANK_LEN-1.f);
+		morphXSmooth = morphInterpolateX.load(std::memory_order_relaxed) ? crossf(morphXSmooth,x,lambdaMorph) : roundf(x);
+		morphYSmooth = morphInterpolateY.load(std::memory_order_relaxed) ? crossf(morphYSmooth,y,lambdaMorph) : roundf(y);
+		morphZSmooth = morphInterpolate ? crossf(morphZSmooth,z,lambdaMorph) : roundf(z);
 
 		int index = (playIndex + i) % waveLength;
 		if (playModeXY) {

@@ -1,4 +1,5 @@
 #include "WaveEdit.hpp"
+#include "extended.hpp"
 
 #ifdef ARCH_LIN
 	#include <linux/limits.h>
@@ -145,8 +146,6 @@ static void selectWave(int waveId) {
 
 static void refreshMorphSnap() {
 	if (!morphInterpolate && morphZSpeed <= 0.f) {
-		morphX = roundf(morphX);
-		morphY = roundf(morphY);
 		morphZ = roundf(morphZ);
 	}
 }
@@ -258,11 +257,45 @@ static void menuClear() {
 	historyPush();
 }
 
-static void menuRandomize() {
-	for (int i = mini(selectedId, lastSelectedId); i <= maxi(selectedId, lastSelectedId); i++) {
-		currentBank.waves[i].randomizeEffects();
+static bool randomMask[EFFECTS_LEN] = {true,true,true,true,true,true,true,true,true,true,true,true};
+static float incrementalAmount = 0.08f;
+static void randomRange(int first,int last,bool incremental) {
+	if (!waveedit_extended::any(randomMask)) return;
+	waveedit_extended::randomize(currentBank,first,last,randomMask,incremental,incrementalAmount);
+	historyPushDiscrete();
+}
+static void menuRandomize() { randomRange(selectedId,lastSelectedId,false); }
+static void menuRandomizeIncremental() { randomRange(selectedId,lastSelectedId,true); }
+static void randomSettings() {
+	if (ImGui::Button("Randomise settings")) ImGui::OpenPopup("Randomisation options");
+	if (ImGui::BeginPopup("Randomisation options")) {
+		ImGui::TextUnformatted("Effects participating in both modes");
+		if(ImGui::Button("All")) for(int i=0;i<EFFECTS_LEN;++i) randomMask[i]=true;
+		ImGui::SameLine();
+		if(ImGui::Button("None")) for(int i=0;i<EFFECTS_LEN;++i) randomMask[i]=false;
+		for(int i=0;i<EFFECTS_LEN;++i) ImGui::Checkbox(effectNames[i],&randomMask[i]);
+		ImGui::SetNextItemWidth(240.f);
+		ImGui::SliderFloat("##incrementalAmount",&incrementalAmount,0.f,1.f,"Incremental amount: %.3f");
+		ImGui::TextWrapped("0 = same enabled effects across selection; 1 = independent random values. Disabled effects remain untouched.");
+		ImGui::EndPopup();
 	}
-	historyPush();
+}
+static void reorderMenu() {
+	using namespace waveedit_extended;
+	if(!ImGui::BeginMenu("Reorder waves")) return;
+	static bool selectionOnly=false;
+	ImGui::MenuItem("Selected range only",NULL,&selectionOnly);
+	int first=selectionOnly?selectedId:0, last=selectionOnly?lastSelectedId:BANK_LEN-1;
+	struct Option { const char* label; Order mode; bool descending; };
+	const Option options[]={ {"Waveform similarity",SHAPE,false},{"Spectral similarity",SPECTRAL,false},
+		{"RMS: quiet to loud",RMS,false},{"RMS: loud to quiet",RMS,true},{"Peak: quiet to loud",PEAK,false},
+		{"Brightness: dark to bright",BRIGHTNESS,false},{"Brightness: bright to dark",BRIGHTNESS,true},
+		{"Zero crossings: low to high",CROSSINGS,false},{"Reverse",REVERSE,false},{"Shuffle",SHUFFLE,false} };
+	for(const auto& op:options) if(ImGui::MenuItem(op.label,NULL,false,first!=last)) {
+		reorder(currentBank,first,last,op.mode,op.descending,selectedId);
+		historyPushDiscrete();
+	}
+	ImGui::EndMenu();
 }
 
 static void incrementSelectedId(int delta) {
@@ -353,6 +386,13 @@ void renderWaveMenu() {
 	if (ImGui::MenuItem("Randomize Effects", "R")) {
 		menuRandomize();
 	}
+	if (ImGui::MenuItem("Randomise Incremental")) menuRandomizeIncremental();
+	if (ImGui::BeginMenu("Randomisation effects")) {
+		for(int i=0;i<EFFECTS_LEN;++i) ImGui::MenuItem(effectNames[i],NULL,&randomMask[i]);
+		ImGui::SetNextItemWidth(230.f);
+		ImGui::SliderFloat("##amountMenu",&incrementalAmount,0.f,1.f,"Incremental amount: %.3f");
+		ImGui::EndMenu();
+	}
 
 	if (selectedStart != selectedEnd) {
 		ImGui::MenuItem("##spacer3", NULL, false, false);
@@ -440,6 +480,7 @@ void renderMenu() {
 		}
 		// Bank
 		if (ImGui::BeginMenu("Bank")) {
+			reorderMenu();
 			if (ImGui::BeginMenu("Samples per Wave")) {
 				const int waveLengths[] = {256, 512, 1024, 2048};
 				for (int length : waveLengths) {
@@ -521,21 +562,39 @@ void renderPreview() {
 	audioSetFrequency(playFrequency);
 	ImGui::PopFont();
 
-	ImGui::Checkbox("Morph Interpolate", &morphInterpolate);
 	if (playModeXY) {
-		ImGui::SameLine();
-		ImGui::PushItemWidth(-1.0);
-		float width = ImGui::CalcItemWidth() / 2.0 - ImGui::GetStyle().FramePadding.y;
-		ImGui::PushItemWidth(width);
-		ImGui::PushFont(fontMono);
-		ImGui::SliderFloat("##Morph X", &morphX, 0.0, BANK_GRID_WIDTH - 1, "Morph X: %.3f");
-		ImGui::PopFont();
-		ImGui::SameLine();
-		ImGui::PushFont(fontMono);
-		ImGui::SliderFloat("##Morph Y", &morphY, 0.0, BANK_GRID_HEIGHT - 1, "Morph Y: %.3f");
-		ImGui::PopFont();
+		static bool axisPlay[2]={false,false};
+		static bool axisMorph[2]={true,true};
+		static float axisSpeed[2]={0.25f,0.125f};
+		static float phase[2]={0.f,0.f};
+		static float lastPosition[2]={-1.f,-1.f};
+		float* positions[]={&morphX,&morphY};
+		const int extents[]={BANK_GRID_WIDTH-1,BANK_GRID_HEIGHT-1};
+		for(int axis=0;axis<2;++axis) {
+			ImGui::PushID(axis);
+			ImGui::TextUnformatted(axis==0?"X axis":"Y axis");
+			ImGui::SameLine(); ImGui::Checkbox("Play",&axisPlay[axis]);
+			ImGui::SameLine(); ImGui::Checkbox("Morph",&axisMorph[axis]);
+			ImGui::SameLine();
+			const float width=ImGui::GetContentRegionAvail().x*0.48f;
+			ImGui::SetNextItemWidth(width);
+			bool edited=ImGui::SliderFloat("##position",positions[axis],0.f,float(extents[axis]),"Position: %.3f");
+			ImGui::SameLine(); ImGui::SetNextItemWidth(-1.f);
+			ImGui::SliderFloat("##speed",&axisSpeed[axis],0.f,10.f,"Morph speed: %.3f Hz",ImGuiSliderFlags_Logarithmic);
+			const float extent=float(extents[axis]);
+			if(edited || fabsf(*positions[axis]-lastPosition[axis])>1e-4f) phase[axis]=clampf(*positions[axis]/extent,0.f,1.f)*0.5f;
+			if(axisPlay[axis] && playEnabled && axisSpeed[axis]>0.f && !edited) {
+				phase[axis]=fmodf(phase[axis]+axisSpeed[axis]*ImGui::GetIO().DeltaTime,1.f);
+				*positions[axis]=extent*(1.f-fabsf(2.f*phase[axis]-1.f));
+			}
+			lastPosition[axis]=*positions[axis];
+			ImGui::PopID();
+		}
+		morphInterpolateX.store(axisMorph[0],std::memory_order_relaxed);
+		morphInterpolateY.store(axisMorph[1],std::memory_order_relaxed);
 	}
 	else {
+		ImGui::Checkbox("Morph Interpolate", &morphInterpolate);
 		ImGui::SameLine();
 		ImGui::PushItemWidth(-1.0);
 		float width = ImGui::CalcItemWidth() / 2.0 - ImGui::GetStyle().FramePadding.y;
@@ -629,6 +688,37 @@ void editorPage() {
 		// ImGui::SameLine();
 		// if (ImGui::RadioButton("Smooth", tool == SMOOTH_TOOL)) tool = SMOOTH_TOOL;
 
+		if (ImGui::Checkbox("Cycle", &currentBank.waves[selectedId].cycle)) {
+			currentBank.waves[selectedId].updatePost();
+			historyPush();
+		}
+		ImGui::SameLine();
+		if (ImGui::Checkbox("Normalize", &currentBank.waves[selectedId].normalize)) {
+			currentBank.waves[selectedId].updatePost();
+			historyPush();
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Randomise")) {
+			menuRandomize();
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Reset")) {
+			currentBank.waves[selectedId].clearEffects();
+			historyPush();
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Bake")) {
+			currentBank.waves[selectedId].bakeEffects();
+			historyPush();
+		}
+
+		if (ImGui::Button("Randomise Incremental")) menuRandomizeIncremental();
+		ImGui::SameLine();
+		randomSettings();
+		ImGui::SameLine();
+		ImGui::SetNextItemWidth(180.f);
+		ImGui::SliderFloat("##incrementalToolbar",&incrementalAmount,0.f,1.f,"Amount: %.3f");
+
 		ImGui::Text("Waveform");
 		const int oversample = 4;
 		static std::vector<float> waveOversample;
@@ -650,30 +740,6 @@ void editorPage() {
 			effectSlider((EffectID) i);
 		}
 
-		if (ImGui::Checkbox("Cycle", &currentBank.waves[selectedId].cycle)) {
-			currentBank.waves[selectedId].updatePost();
-			historyPush();
-		}
-		ImGui::SameLine();
-		if (ImGui::Checkbox("Normalize", &currentBank.waves[selectedId].normalize)) {
-			currentBank.waves[selectedId].updatePost();
-			historyPush();
-		}
-		ImGui::SameLine();
-		if (ImGui::Button("Randomize")) {
-			currentBank.waves[selectedId].randomizeEffects();
-			historyPush();
-		}
-		ImGui::SameLine();
-		if (ImGui::Button("Reset")) {
-			currentBank.waves[selectedId].clearEffects();
-			historyPush();
-		}
-		ImGui::SameLine();
-		if (ImGui::Button("Bake")) {
-			currentBank.waves[selectedId].bakeEffects();
-			historyPush();
-		}
 
 		ImGui::PopItemWidth();
 	}
@@ -772,12 +838,11 @@ void effectPage() {
 			}
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Randomize")) {
-			for (int i = 0; i < BANK_LEN; i++) {
-				currentBank.waves[i].randomizeEffects();
-				historyPush();
-			}
-		}
+		if (ImGui::Button("Randomise")) randomRange(0,BANK_LEN-1,false);
+		ImGui::SameLine();
+		if (ImGui::Button("Randomise Incremental")) menuRandomizeIncremental();
+		ImGui::SameLine();
+		randomSettings();
 		ImGui::SameLine();
 		if (ImGui::Button("Reset")) {
 			for (int i = 0; i < BANK_LEN; i++) {
@@ -796,6 +861,11 @@ void effectPage() {
 	ImGui::EndChild();
 }
 
+
+void uiImportDroppedFiles(const std::vector<std::string>& paths) {
+	currentPage = IMPORT_PAGE;
+	importDroppedFiles(paths);
+}
 
 void gridPage() {
 	playModeXY = true;
@@ -866,12 +936,13 @@ void renderMain() {
 	{
 		// Menu bar
 		renderMenu();
+		playModeXY = currentPage == GRID_PAGE;
 		renderPreview();
 		renderPageTabs();
 
 		// Page
 		// Reset some audio variables. These might be changed within the pages.
-		playModeXY = false;
+		playModeXY = currentPage == GRID_PAGE;
 		playingBank = &currentBank;
 		switch (currentPage) {
 		case EDITOR_PAGE: editorPage(); break;

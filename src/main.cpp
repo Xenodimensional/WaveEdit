@@ -109,15 +109,24 @@ int main(int argc, char **argv) {
 
 	// Main loop
 	bool running = true;
+	std::vector<std::string> dropped;
+	bool dropInProgress=false;
 	while (running) {
 		// Scan events
 		SDL_Event event;
 		while (SDL_PollEvent(&event)) {
 			ImGui_ImplSDL2_ProcessEvent(&event);
+			if(event.type == SDL_DROPBEGIN) { dropped.clear(); dropInProgress=true; }
+			if(event.type == SDL_DROPFILE) {
+				if(event.drop.file) { dropped.push_back(event.drop.file); SDL_free(event.drop.file); }
+			}
+			if(event.type == SDL_DROPCOMPLETE) dropInProgress=false;
 			if (event.type == SDL_QUIT) {
 				running = false;
 			}
 		}
+
+		if(!dropInProgress && !dropped.empty()) { uiImportDroppedFiles(dropped); dropped.clear(); }
 
 		// Set title
 		const char *title = SDL_GetWindowTitle(window);

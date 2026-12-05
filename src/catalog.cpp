@@ -1,4 +1,5 @@
 #include "WaveEdit.hpp"
+#include "extended.hpp"
 
 #include <string.h>
 #include <sys/types.h>
@@ -112,5 +113,6 @@ void catalogInit() {
 		closedir(categoryDir);
 	}
 
-	closedir(rootDir);
+	if(rootDir) closedir(rootDir);
+	waveedit_extended::addShapes();
 }

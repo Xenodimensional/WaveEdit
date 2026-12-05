@@ -2,6 +2,7 @@
 #include <string.h>
 #include <sndfile.h>
 #include <stdarg.h>
+#include <limits.h>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -26,18 +27,19 @@ void openBrowser(const char *url) {
 }
 
 
-float *loadAudio(const char *filename, int *length) {
+float *loadAudio(const char *filename, int *length, int maxFrames) {
 	SF_INFO info;
 	SNDFILE *sf = sf_open(filename, SFM_READ, &info);
 	if (!sf)
 		return NULL;
 
 	// Get length of audio
-	int len = sf_seek(sf, 0, SEEK_END);
-	if (len <= 0) {
+	sf_count_t frameCount = sf_seek(sf, 0, SEEK_END);
+	if (frameCount <= 0 || frameCount > INT_MAX || (maxFrames > 0 && frameCount > maxFrames)) {
 		sf_close(sf);
 		return NULL;
 	}
+	int len = int(frameCount);
 	sf_seek(sf, 0, SEEK_SET);
 	float *samples = new float[len];
 
@@ -45,7 +47,8 @@ float *loadAudio(const char *filename, int *length) {
 	const int bufferLen = 1<<12;
 	std::vector<float> buffer(bufferLen * info.channels);
 	while (pos < len) {
-		int frames = sf_readf_float(sf, buffer.data(), bufferLen);
+		int frames = sf_readf_float(sf, buffer.data(), mini(bufferLen,len-pos));
+		if (frames <= 0) { delete[] samples; sf_close(sf); return NULL; }
 		for (int i = 0; i < frames; i++) {
 			float sample = 0.0;
 			for (int c = 0; c < info.channels; c++) {

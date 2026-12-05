@@ -11,6 +11,7 @@
 #include <thread>
 #include <vector>
 #include <complex>
+#include <atomic>
 
 
 #define STRINGIFY(x) #x
@@ -107,7 +108,7 @@ void f32_to_i16(const float *in, int16_t *out, int length);
 /** Opens a URL, also happens to work with PDFs */
 void openBrowser(const char *url);
 /** Caller must free(). Returns NULL if unsuccessful */
-float *loadAudio(const char *filename, int *length);
+float *loadAudio(const char *filename, int *length, int maxFrames = 0);
 /** Converts a printf format to a std::string */
 std::string stringf(const char *format, ...);
 /** Truncates a string if needed, inserting ellipses (...), to be no greater than `maxLen` characters */
@@ -213,6 +214,7 @@ struct Bank {
 
 /** Call as much as you like. History will only be pushed if a time delay between the last call has occurred. */
 void historyPush();
+void historyPushDiscrete();
 void historyUndo();
 void historyRedo();
 void historyClear();
@@ -250,6 +252,7 @@ extern float playFrequencySmooth;
 extern bool playEnabled;
 extern bool playModeXY;
 extern bool morphInterpolate;
+extern std::atomic<bool> morphInterpolateX, morphInterpolateY;
 extern float morphX;
 extern float morphY;
 extern float morphZ;
@@ -321,3 +324,5 @@ extern char lastFilename[1024];
 ////////////////////
 
 void importPage();
+void importDroppedFiles(const std::vector<std::string>& paths);
+void uiImportDroppedFiles(const std::vector<std::string>& paths);
