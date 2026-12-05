@@ -19,16 +19,26 @@ acceptance-tested, and it stays under the GPL like the original.
 
 ![WaveEdit Xenodimensional Audio edition with the Toxic Sludge theme](doc/images/xenodimensional-edition.png)
 
-### Download (Windows x64)
+### Download
 
-[**WaveEdit-Xenodimensional-1.3.0-beta.3-xeno.1-win-x64.zip**](https://github.com/Xenodimensional/WaveEdit/releases/download/v1.3.0-beta.3-xeno.1/WaveEdit-Xenodimensional-1.3.0-beta.3-xeno.1-win-x64.zip)
-([release notes](https://github.com/Xenodimensional/WaveEdit/releases/tag/v1.3.0-beta.3-xeno.1))
+- **Windows 10/11 (x64):** [WaveEdit-Xenodimensional-1.3.0-beta.3-xeno.1-win-x64.zip](https://github.com/Xenodimensional/WaveEdit/releases/download/v1.3.0-beta.3-xeno.1/WaveEdit-Xenodimensional-1.3.0-beta.3-xeno.1-win-x64.zip)
+- **macOS 15 or newer (Apple Silicon):** [WaveEdit-Xenodimensional-1.3.0-beta.3-xeno.1-macos-arm64.zip](https://github.com/Xenodimensional/WaveEdit/releases/download/v1.3.0-beta.3-xeno.1/WaveEdit-Xenodimensional-1.3.0-beta.3-xeno.1-macos-arm64.zip)
+- **Linux x86-64:** [AppImage](https://github.com/Xenodimensional/WaveEdit/releases/download/v1.3.0-beta.3-xeno.1/WaveEdit-Xenodimensional-1.3.0-beta.3-xeno.1-linux-x86_64.AppImage) or [folder .zip](https://github.com/Xenodimensional/WaveEdit/releases/download/v1.3.0-beta.3-xeno.1/WaveEdit-Xenodimensional-1.3.0-beta.3-xeno.1-linux-x86_64.zip)
 
-Unzip it anywhere and run `WaveEdit.exe` from that folder; it includes
-every DLL it needs. The build is not code-signed, so Windows SmartScreen
-may warn on first launch (More info > Run anyway). Settings, the autosave
-bank and the remembered folders are stored next to the exe. There are no
-macOS or Linux builds of this edition yet.
+See the [release notes](https://github.com/Xenodimensional/WaveEdit/releases/tag/v1.3.0-beta.3-xeno.1)
+for install steps on each system. None of the builds are code-signed:
+
+- **Windows:** unzip anywhere and run `WaveEdit.exe`; if SmartScreen warns,
+  choose More info > Run anyway. Settings and the autosaved bank are stored
+  next to the exe.
+- **macOS:** move `WaveEdit.app` to Applications first, then allow it once
+  in System Settings > Privacy & Security > Open Anyway.
+- **Linux:** `chmod +x` the AppImage and run it. The AppImage can't keep
+  settings or the last bank between sessions; the folder build (run
+  `./WaveEdit.sh`, needs `zenity` for file dialogs) can.
+
+All three are built by GitHub Actions (`.github/workflows/build.yml`) from
+this branch.
 
 ### Editing and randomisation
 - **Randomise Incremental.** Walks from the current wave across the
@@ -84,14 +94,14 @@ macOS or Linux builds of this edition yet.
 
 ### Building on Windows
 Same as upstream (MSYS2 MINGW64, `make ARCH=win`). On current MSYS2,
-`make ARCH=win dist` misses two DLLs: copy `SDL3.dll` (the MSYS2
-`SDL2.dll` is a compatibility layer that loads it at runtime) and
-`libsamplerate-0.dll` from `/mingw64/bin` into `dist/WaveEdit`.
-Run `rm -rf dist` first so no settings or autosave files are packaged.
+`make ARCH=win dist` now also copies `SDL3.dll` (the MSYS2 `SDL2.dll` is
+a compatibility layer that loads it at runtime) and `libsamplerate-0.dll`,
+which `ldd` doesn't list. Run `rm -rf dist` first so no settings or
+autosave files are packaged.
 
 ## Download (Ferry Island Modular builds)
 
-The Xenodimensional Audio edition download is [above](#download-windows-x64).
+The Xenodimensional Audio edition download is [above](#download).
 Ferry Island Modular's own prebuilt beta packages, without the changes in
 this edition, for macOS (Apple Silicon), Windows (x64), and Linux (x86-64
 AppImage and folder), are on
