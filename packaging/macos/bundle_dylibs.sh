@@ -14,7 +14,31 @@ pattern='/(opt/homebrew|usr/local)/'
 deps_of() {
 	# Skip otool's header line and, for dylibs, the install-name ID line
 	# (the ID is rewritten before this is called, so it never matches).
-	otool -L "$1" | tail -n +2 | awk '{print $1}' | grep -E "$pattern" || true
+	# Newer Homebrew bottles (e.g. brotli) refer to sibling libraries as
+	# @rpath/<name>, so those are bundled too.
+	otool -L "$1" | tail -n +2 | awk '{print $1}' | grep -E "$pattern|^@rpath/" || true
+}
+
+# Turn a load-command path into a file on disk. @rpath entries are looked up
+# in the Homebrew lib directories, which hold links to every keg's libraries.
+resolve_dep() {
+	local dep="$1"
+	case "$dep" in
+		@rpath/*)
+			local name="${dep#@rpath/}" dir
+			for dir in "$(brew --prefix 2> /dev/null)/lib" /opt/homebrew/lib /usr/local/lib; do
+				if [ -f "$dir/$name" ]; then
+					echo "$dir/$name"
+					return 0
+				fi
+			done
+			echo "ERROR: cannot resolve $dep" >&2
+			return 1
+			;;
+		*)
+			echo "$dep"
+			;;
+	esac
 }
 
 bundle_lib() {
@@ -32,7 +56,11 @@ drain_queue() {
 		[ "$current" = "$exe" ] && prefix="@executable_path"
 		for dep in $(deps_of "$current"); do
 			local name="$(basename "$dep")"
-			[ -f "$macos_dir/$name" ] || bundle_lib "$dep" "$name"
+			if [ ! -f "$macos_dir/$name" ]; then
+				local src
+				src="$(resolve_dep "$dep")"
+				bundle_lib "$src" "$name"
+			fi
 			install_name_tool -change "$dep" "$prefix/$name" "$current" 2> /dev/null
 		done
 	done

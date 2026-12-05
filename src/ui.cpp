@@ -34,7 +34,12 @@ bool uiReopenLastBank() { return reopenLastBank; }
 static int currentThemeId = -1;
 
 static float uiScaleSystem = 0.0f;   // content scale from the windowing system (0 = unknown)
-static float uiScaleOverride = 1.25f; // manual menu selection (0 = Auto), persisted in ui.dat; fresh installs start at 125%
+// Manual menu selection, persisted in ui.dat: 0 = Auto, > 0 = fixed scale,
+// < 0 = never chosen. Never chosen behaves like Auto, except that it lands
+// on 125% instead of 100% when no environment or system scale applies.
+static float uiScaleOverride = -1.0f;
+static const float uiScaleFreshDefault = 1.25f;
+static bool uiScaleFromFreshDefault = false;
 static float uiScaleCurrent = 1.0f;
 
 void uiSetSystemScale(float scale) {
@@ -47,9 +52,14 @@ void uiSetSystemScale(float scale) {
 // ScaleAllSizes.
 static void applyThemeAndScale() {
 	const char *source = NULL;
-	uiScaleCurrent = uiScaleResolve(uiScaleOverride,
+	uiScaleCurrent = uiScaleResolve(uiScaleOverride > 0.0f ? uiScaleOverride : 0.0f,
 		getenv("WAVEEDIT_UI_SCALE"), getenv("GDK_SCALE"), getenv("GDK_DPI_SCALE"),
 		uiScaleSystem, &source);
+	uiScaleFromFreshDefault = uiScaleOverride < 0.0f && strcmp(source, "default") == 0;
+	if (uiScaleFromFreshDefault) {
+		uiScaleCurrent = uiScaleFreshDefault;
+		source = "fresh-install default";
+	}
 
 	ImGuiStyle &style = ImGui::GetStyle();
 	style = ImGuiStyle();
@@ -632,7 +642,7 @@ void renderMenu() {
 		}
 		// UI Scale
 		if (ImGui::BeginMenu("UI Scale")) {
-			if (ImGui::MenuItem("Auto", NULL, uiScaleOverride <= 0.0f)) {
+			if (ImGui::MenuItem("Auto", NULL, uiScaleOverride == 0.0f || (uiScaleOverride < 0.0f && !uiScaleFromFreshDefault))) {
 				uiScaleOverride = 0.0f;
 				applyThemeAndScale();
 			}
@@ -640,7 +650,8 @@ void renderMenu() {
 			for (float scale : scales) {
 				char label[16];
 				snprintf(label, sizeof(label), "%g%%", scale * 100.0f);
-				if (ImGui::MenuItem(label, NULL, uiScaleOverride == scale)) {
+				bool checked = uiScaleOverride == scale || (uiScaleFromFreshDefault && scale == uiScaleFreshDefault);
+				if (ImGui::MenuItem(label, NULL, checked)) {
 					uiScaleOverride = scale;
 					applyThemeAndScale();
 				}

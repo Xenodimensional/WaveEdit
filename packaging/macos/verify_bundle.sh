@@ -13,6 +13,11 @@ for file in "$macos_dir"/*; do
 		echo "ERROR: $(basename "$file") references Homebrew or /usr/local paths (above)" >&2
 		status=1
 	fi
+	# Skip the first entry for dylibs (their own install-name ID).
+	if otool -L "$file" | tail -n +2 | awk '{print $1}' | grep -E '^@rpath/'; then
+		echo "ERROR: $(basename "$file") has unresolved @rpath references (above)" >&2
+		status=1
+	fi
 done
 
 otool -L "$macos_dir/WaveEdit" | grep -qF '@executable_path/libSDL2-2.0.0.dylib' || {
