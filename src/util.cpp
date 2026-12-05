@@ -246,3 +246,45 @@ unsigned char * base64_decode(const unsigned char *src, size_t len,
 	*out_len = pos - out;
 	return out;
 }
+
+
+#ifdef ARCH_LIN
+#include <sys/stat.h>
+#include <errno.h>
+
+static bool makeDirs(const char *path) {
+	char buf[PATH_MAX];
+	snprintf(buf, sizeof(buf), "%s", path);
+	for (char *p = buf + 1; *p; p++) {
+		if (*p != '/') continue;
+		*p = '\0';
+		if (mkdir(buf, 0755) != 0 && errno != EEXIST) return false;
+		*p = '/';
+	}
+	return mkdir(buf, 0755) == 0 || errno == EEXIST;
+}
+#endif
+
+const char *userDataPath(const char *name) {
+	static char paths[4][PATH_MAX];
+	static int next = 0;
+	char *out = paths[next++ % 4];
+	snprintf(out, PATH_MAX, "%s", name);
+#ifdef ARCH_LIN
+	// An AppImage runs from a read-only mount, so settings and the autosaved
+	// bank go to $XDG_CONFIG_HOME/WaveEdit (default ~/.config/WaveEdit).
+	// Other builds keep them in the working directory, as before.
+	if (getenv("APPIMAGE")) {
+		char dir[PATH_MAX] = "";
+		const char *xdg = getenv("XDG_CONFIG_HOME");
+		const char *home = getenv("HOME");
+		if (xdg && xdg[0] == '/')
+			snprintf(dir, sizeof(dir), "%s/WaveEdit", xdg);
+		else if (home && home[0])
+			snprintf(dir, sizeof(dir), "%s/.config/WaveEdit", home);
+		if (dir[0] && makeDirs(dir))
+			snprintf(out, PATH_MAX, "%s/%s", dir, name);
+	}
+#endif
+	return out;
+}

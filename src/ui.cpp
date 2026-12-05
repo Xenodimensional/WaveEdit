@@ -1121,7 +1121,7 @@ void uiInit() {
 	// by name; if that's not available, fall back to id 0.
 	char savedName[64] = "Xenodimensional Toxic Sludge";
 	{
-		FILE *f = fopen("ui.dat", "rb");
+		FILE *f = fopen(userDataPath("ui.dat"), "rb");
 		if (f) {
 			fseek(f, 0, SEEK_END);
 			long size = ftell(f);
@@ -1184,7 +1184,7 @@ void uiInit() {
 void uiDestroy() {
 	// Save UI settings — versioned ui.dat format (see uiInit for layout).
 	{
-		FILE *f = fopen("ui.dat", "wb");
+		FILE *f = fopen(userDataPath("ui.dat"), "wb");
 		if (f) {
 			uint32_t version = 5;
 			const char *name = themeName(currentThemeId);

@@ -107,6 +107,9 @@ void f32_to_i16(const float *in, int16_t *out, int length);
 
 /** Opens a URL, also happens to work with PDFs */
 void openBrowser(const char *url);
+/** Where to keep a user file such as ui.dat or autosave.dat. The working
+directory, except in a Linux AppImage, which uses ~/.config/WaveEdit. */
+const char *userDataPath(const char *name);
 /** Caller must free(). Returns NULL if unsuccessful */
 float *loadAudio(const char *filename, int *length, int maxFrames = 0);
 /** Converts a printf format to a std::string */

@@ -176,6 +176,36 @@ jobs:
           test "$status" -eq 124
           grep -F "ui: scale 2.00 (WAVEEDIT_UI_SCALE)" appimage-smoke-2x.log
 
+      # The AppImage runs from a read-only mount, so ui.dat and autosave.dat
+      # must land in ~/.config/WaveEdit. SDL turns SIGTERM into a normal quit,
+      # which is when both files are written.
+      - name: Smoke-test AppImage saves settings (Linux)
+        if: matrix.arch == 'lin'
+        run: |
+          home="$RUNNER_TEMP/waveedit-home"
+          mkdir -p "$home"
+          Xvfb :99 -screen 0 1280x800x24 > /dev/null 2>&1 &
+          xvfb=$!
+          sleep 2
+          env -u XDG_CONFIG_HOME HOME="$home" DISPLAY=:99 APPIMAGE_EXTRACT_AND_RUN=1 \
+            SDL_AUDIODRIVER=dummy dist/WaveEdit-*-x86_64.AppImage > appimage-settings.log 2>&1 &
+          for i in $(seq 1 30); do
+            sleep 1
+            grep -q 'theme: loaded' appimage-settings.log && break
+          done
+          sleep 2
+          pkill -TERM -x WaveEdit || true
+          for i in $(seq 1 15); do
+            sleep 1
+            pgrep -x WaveEdit > /dev/null || break
+          done
+          kill "$xvfb" || true
+          cat appimage-settings.log
+          ls -la "$home/.config/WaveEdit"
+          test -s "$home/.config/WaveEdit/ui.dat"
+          test -s "$home/.config/WaveEdit/autosave.dat"
+          grep -F "settings: $home/.config/WaveEdit/ui.dat" appimage-settings.log
+
       - name: Build WaveEdit (Windows)
         if: matrix.arch == 'win'
         shell: msys2 {0}

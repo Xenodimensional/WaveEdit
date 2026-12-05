@@ -114,11 +114,12 @@ int main(int argc, char **argv) {
 #endif
 
 	// Initialize modules
+	fprintf(stderr, "settings: %s\n", userDataPath("ui.dat"));
 	uiInit();
 	historyClear();
 	// File > Reopen Last Bank: the autosave holds the last bank, saved or not.
 	if (uiReopenLastBank())
-		currentBank.load("autosave.dat");
+		currentBank.load(userDataPath("autosave.dat"));
 	else
 		currentBank.clear();
 	historyPush();
@@ -187,7 +188,7 @@ int main(int argc, char **argv) {
 		SDL_GL_SwapWindow(window);
 	}
 
-	currentBank.save("autosave.dat");
+	currentBank.save(userDataPath("autosave.dat"));
 
 	// Cleanup
 	uiDestroy();
