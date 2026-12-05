@@ -1,6 +1,7 @@
 #include "WaveEdit.hpp"
 #include <string.h>
 #include <sndfile.h>
+#include <vector>
 
 // Wave algorithms are expressed in terms of the active per-wave length.
 // Keeping this alias local to this translation unit makes the DSP refactor
@@ -316,18 +317,41 @@ void Wave::clipboardCopy() {
 	clipboardActive = true;
 }
 
+// Copies src into dst, resampling to dst's width (the bank width may have
+// changed since the copy was made).
+static void pasteWaveInto(Wave &dst, const Wave &src) {
+	int targetLength = dst.length;
+	float resized[MAX_WAVE_LEN] = {};
+	resample(src.samples, src.length, resized, targetLength,
+		targetLength / (double)src.length);
+	memcpy(dst.effects, src.effects, sizeof(dst.effects));
+	dst.cycle = src.cycle;
+	dst.normalize = src.normalize;
+	memcpy(dst.samples, resized, sizeof(float) * targetLength);
+	dst.commitSamples();
+}
+
 void Wave::clipboardPaste() {
-	if (clipboardActive) {
-		int targetLength = length;
-		float resized[MAX_WAVE_LEN] = {};
-		resample(clipboardWave.samples, clipboardWave.length, resized, targetLength,
-			targetLength / (double)clipboardWave.length);
-		memcpy(effects, clipboardWave.effects, sizeof(effects));
-		cycle = clipboardWave.cycle;
-		normalize = clipboardWave.normalize;
-		memcpy(samples, resized, sizeof(float) * targetLength);
-		commitSamples();
-	}
+	if (clipboardActive)
+		pasteWaveInto(*this, clipboardWave);
+}
+
+// Multi-wave clipboard, separate from the single-wave clipboard above.
+static std::vector<Wave> clipboardWaves;
+
+void clipboardCopyMultiple(const Wave *waves, int count) {
+	clipboardWaves.assign(waves, waves + count);
+}
+
+int clipboardMultipleCount() {
+	return (int)clipboardWaves.size();
+}
+
+int clipboardPasteMultiple(Wave *waves, int start, int bankLen) {
+	int n = 0;
+	for (; n < (int)clipboardWaves.size() && start + n < bankLen; n++)
+		pasteWaveInto(waves[start + n], clipboardWaves[n]);
+	return n;
 }
 
 #undef WAVE_LEN

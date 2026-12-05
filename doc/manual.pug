@@ -228,6 +228,8 @@ html
 				    - **Multi-file WAV import** by drag-and-drop, **Append WAV** or a pasted list of paths.
 				    - **Independent X and Y scanning** on the Grid XY View, with per-axis Morph switches and speeds.
 				    - **Remembered folders**, kept separately for banks and for wave files.
+				    - **Copy Multiple** and **Paste Multiple from here**, to copy a run of waves to another place in the bank.
+				    - **File > Reopen Last Bank**, to choose whether the last bank, saved or not, comes back when you start the program.
 				    - **Nine new dark themes**, with **Xenodimensional Toxic Sludge** as the default, and a **125%** default UI scale.
 				    - Xenodimensional Audio branding, and fixes for truncated WAV files and for **Open Wave** changing the bank file name.
 
@@ -241,7 +243,7 @@ html
 				2. Unzip it anywhere, for example into your Documents folder, and run `WaveEdit.exe` from the `WaveEdit` folder. Every DLL it needs is included; nothing is installed into Windows.
 				3. The build is not code-signed, so Windows SmartScreen may warn you the first time. Choose **More info > Run anyway**.
 
-				*WaveEdit* stores its settings (`ui.dat`) and an automatic backup of the current bank (`autosave.dat`) next to `WaveEdit.exe`. Keep the folder somewhere you can write to, and close the program normally so both files are saved. The next time you start it, your last bank, theme, UI scale and folders come back.
+				*WaveEdit* stores its settings (`ui.dat`) and an automatic backup of the current bank (`autosave.dat`) next to `WaveEdit.exe`. Keep the folder somewhere you can write to, and close the program normally so both files are saved. The next time you start it, your theme, UI scale and folders come back, and so does your last bank while **File > Reopen Last Bank** is ticked.
 
 				### First launch
 
@@ -278,7 +280,7 @@ html
 
 				## Menu bar
 
-				- **File:** **New Bank**, **Open Bank**, **Save Bank**, **Save Bank As**, **Save Waves to Folder** (writes each of the 64 waves as its own WAV file) and **Quit**.
+				- **File:** **New Bank**, **Open Bank**, **Save Bank**, **Save Bank As**, **Reopen Last Bank**, **Save Waves to Folder** (writes each of the 64 waves as its own WAV file) and **Quit**.
 				- **Edit:** **Undo**, **Redo** and **Select All**. Every edit, including bulk randomise, reorder and import, can be undone.
 				- **Bank:** **Reorder waves** and **Samples per Wave**, described below.
 				- **Audio Output:** choose the audio device used for the preview.
@@ -294,6 +296,15 @@ html
 				- The **wave-file folder**, used by the Import page (**Browse**, **Append WAV**, dropped files and batch paths) and by **Open Wave** and **Save Wave As** in the wave context menu.
 
 				Opening or saving a single wave no longer changes the file that **Save Bank** writes to.
+
+				### Reopen Last Bank
+
+				**File > Reopen Last Bank** is a setting with a tick next to it, and it is on by default.
+
+				- **On:** when you start *WaveEdit*, the bank you last had open comes back exactly as you left it, including changes you had not saved. Its file name returns too, so the title bar shows it and **Save Bank** saves straight back to that file.
+				- **Off:** *WaveEdit* starts with a new, empty bank and no file name.
+
+				The setting itself is remembered. The last bank is kept in `autosave.dat` when you close the program, so close it normally rather than ending it from Task Manager.
 
 				## Audio preview
 
@@ -379,12 +390,20 @@ html
 
 				Right-click a wave or selection to open its menu.
 
-				<figure class="small"><img src="images/xeno/wave-context-menu.jpg"><figcaption>The wave context menu with every wave selected.</figcaption></figure>
+				<figure class="small"><img src="images/xeno/wave-context-menu.jpg"><figcaption>The wave context menu with waves 0 to 3 selected, showing Copy Multiple.</figcaption></figure>
 
-				- **For the selection:** **Clear**, **Randomize Effects** (**R**), **Randomise Incremental** and **Randomisation effects** (a submenu with the same effect checkboxes and Amount as **Randomise settings**).
-				- **For the current wave:** **Copy**, **Cut**, **Paste**, **Open Wave** and **Save Wave As**.
+				- **For the selection:** **Clear**, **Randomize Effects** (**R**), **Randomise Incremental** and **Randomisation effects** (a submenu with the same effect checkboxes and Amount as **Randomise settings**), and **Copy Multiple** when more than one wave is selected.
+				- **For the current wave or the slot you right-clicked:** **Copy**, **Cut**, **Paste**, **Paste Multiple from Wave *n***, **Open Wave** and **Save Wave As**.
 				- **For the bank:** **Duplicate To All** (copy the current wave to all 64 slots), **Shuffle Bank** and **Clear All**.
 
+
+				#### Copying several waves
+
+				1. Select a range of waves (click the first, Shift-click the last, or use **Select all waves**).
+				2. Right-click the selection and choose **Copy Multiple (*n* waves)**.
+				3. Right-click the slot where the first copied wave should go and choose **Paste Multiple from Wave *n***. The copied waves are pasted into that slot and the ones after it, and the pasted range becomes the selection.
+
+				If the copied run would go past wave 63, the menu says how many fit (for example *3 of 8 waves fit*) and only those are pasted. Each wave keeps its effect settings, and waves are resampled if you changed **Samples per Wave** in between. The multiple-wave clipboard is separate from the single-wave **Copy** and **Paste**, and pasting is one undo step.
 
 				### Randomising effects
 

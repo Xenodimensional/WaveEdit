@@ -45,7 +45,11 @@ macOS or Linux builds of this edition yet.
   brightness, zero crossings, reverse and shuffle, for the whole bank or
   the selected range.
 - **32 procedural shapes** in the Extended Shapes catalog.
-- Bulk randomise, reorder and import each create their own undo step.
+- **Copy Multiple / Paste Multiple from here.** Right-click a selection to
+  copy all of its waves, then right-click any slot to paste them from
+  there onwards (stopping at wave 63).
+- Bulk randomise, reorder, import and multi-paste each create their own
+  undo step.
 
 ### Import and files
 - **Multi-file WAV import.** Drag in a group of files, use Append WAV, or
@@ -53,6 +57,9 @@ macOS or Linux builds of this edition yet.
 - **Remembered folders.** The bank folder (open/save bank, save waves)
   and the wave-file folder (import, open/save single wave) are remembered
   separately between sessions.
+- **File > Reopen Last Bank** (on by default). On launch, reopens the
+  last bank, saved or unsaved, along with its file name. Untick it to
+  start with a new bank instead.
 - Truncated WAVs no longer hang the loader. Open Wave no longer changes
   the file that Save Bank writes to.
 

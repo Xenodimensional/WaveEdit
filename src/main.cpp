@@ -116,7 +116,11 @@ int main(int argc, char **argv) {
 	// Initialize modules
 	uiInit();
 	historyClear();
-	currentBank.load("autosave.dat");
+	// File > Reopen Last Bank: the autosave holds the last bank, saved or not.
+	if (uiReopenLastBank())
+		currentBank.load("autosave.dat");
+	else
+		currentBank.clear();
 	historyPush();
 	catalogInit();
 	audioInit();

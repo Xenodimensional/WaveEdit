@@ -28,6 +28,9 @@ static ImTextureID logoTextureLight;
 static ImTextureID logoTextureDark;
 static ImTextureID logoTexture;
 char lastFilename[1024] = "";
+int waveMenuSlot = -1;
+static bool reopenLastBank = true; // File > Reopen Last Bank, persisted in ui.dat (v5)
+bool uiReopenLastBank() { return reopenLastBank; }
 static int currentThemeId = -1;
 
 static float uiScaleSystem = 0.0f;   // content scale from the windowing system (0 = unknown)
@@ -299,6 +302,19 @@ static void menuPaste() {
 	historyPush();
 }
 
+static void menuCopyMultiple() {
+	int start = selectionStart();
+	clipboardCopyMultiple(&currentBank.waves[start], selectionEnd() - start + 1);
+}
+
+static void menuPasteMultiple(int slot) {
+	int n = clipboardPasteMultiple(currentBank.waves, slot, BANK_LEN);
+	if (n <= 0) return;
+	selectedId = slot;
+	lastSelectedId = slot + n - 1;
+	historyPush();
+}
+
 static void menuClear() {
 	for (int i = selectionStart(); i <= selectionEnd(); i++) {
 		currentBank.waves[i].clear();
@@ -466,6 +482,10 @@ void renderWaveMenu() {
 		ImGui::SliderFloat("##amountMenu",&incrementalAmount,0.f,1.f,"Incremental amount: %.3f");
 		ImGui::EndMenu();
 	}
+	if (selectedStart != selectedEnd) {
+		snprintf(menuName, sizeof(menuName), "Copy Multiple (%d waves)", selectedEnd - selectedStart + 1);
+		if (ImGui::MenuItem(menuName)) menuCopyMultiple();
+	}
 
 	if (selectedStart != selectedEnd) {
 		ImGui::MenuItem("##spacer3", NULL, false, false);
@@ -481,6 +501,19 @@ void renderWaveMenu() {
 	}
 	if (ImGui::MenuItem("Paste", ImGui::GetIO().ConfigMacOSXBehaviors ? "Cmd+V" : "Ctrl+V", false, clipboardActive)) {
 		menuPaste();
+	}
+	{
+		int slot = (waveMenuSlot >= 0 && waveMenuSlot < BANK_LEN) ? waveMenuSlot : selectedId;
+		int count = clipboardMultipleCount();
+		int fits = mini(count, BANK_LEN - slot);
+		if (count == 0)
+			snprintf(menuName, sizeof(menuName), "Paste Multiple from Wave %d", slot);
+		else if (fits < count)
+			snprintf(menuName, sizeof(menuName), "Paste Multiple from Wave %d (%d of %d waves fit)", slot, fits, count);
+		else
+			snprintf(menuName, sizeof(menuName), "Paste Multiple from Wave %d (%d waves)", slot, count);
+		if (ImGui::MenuItem(menuName, NULL, false, count > 0))
+			menuPasteMultiple(slot);
 	}
 
 	if (ImGui::MenuItem("Open Wave...")) {
@@ -535,6 +568,9 @@ void renderMenu() {
 				menuSaveBank();
 			if (ImGui::MenuItem("Save Bank As...", ImGui::GetIO().ConfigMacOSXBehaviors ? "Cmd+Shift+S" : "Ctrl+Shift+S"))
 				menuSaveBankAs();
+			ImGui::MenuItem("Reopen Last Bank", NULL, &reopenLastBank);
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("On launch, reopen the bank you last had open,\nincluding unsaved changes and its file name.");
 			if (ImGui::MenuItem("Save Waves to Folder...", NULL))
 				menuSaveWaves();
 			if (ImGui::MenuItem("Quit", ImGui::GetIO().ConfigMacOSXBehaviors ? "Cmd+Q" : "Ctrl+Q"))
@@ -551,6 +587,7 @@ void renderMenu() {
 			if (ImGui::MenuItem("Select All", ImGui::GetIO().ConfigMacOSXBehaviors ? "Cmd+A" : "Ctrl+A"))
 				menuSelectAll();
 			ImGui::MenuItem("##spacer", NULL, false, false);
+			waveMenuSlot = -1;
 			renderWaveMenu();
 			ImGui::EndMenu();
 		}
@@ -1060,12 +1097,14 @@ void uiInit() {
 
 	// Read persisted UI settings from ui.dat (versioned format).
 	// File layout (v4):
-	//   uint32_t version = 4
+	//   uint32_t version = 5
 	//   uint8_t  nameLen
 	//   char     name[nameLen]
 	//   float    uiScaleOverride   (0 = Auto; added in v3)
 	//   uint16_t bankDirLen,   char bankDir[bankDirLen]     (added in v4)
 	//   uint16_t importDirLen, char importDir[importDirLen] (added in v4)
+	//   uint8_t  reopenLastBank                             (added in v5)
+	//   uint16_t lastFileLen,  char lastFilename[lastFileLen] (added in v5)
 	// v2 files are the same without the trailing float. File missing, empty,
 	// or in the old 4-byte int-only format → fall back to "Xenodimensional Toxic Sludge"
 	// by name; if that's not available, fall back to id 0.
@@ -1079,7 +1118,7 @@ void uiInit() {
 			if (size >= 5) {
 				uint32_t version;
 				if (fread(&version, sizeof(version), 1, f) == 1
-					&& (version >= 2 && version <= 4)) {
+					&& (version >= 2 && version <= 5)) {
 					uint8_t nameLen;
 					if (fread(&nameLen, 1, 1, f) == 1 && nameLen < sizeof(savedName)) {
 						if (fread(savedName, 1, nameLen, f) == nameLen) {
@@ -1087,17 +1126,32 @@ void uiInit() {
 							float savedScale;
 							if (version >= 3
 								&& fread(&savedScale, sizeof(savedScale), 1, f) == 1
-								&& savedScale > 0.0f) {
+								&& savedScale >= 0.0f) { // 0 = Auto
 								uiScaleOverride = savedScale;
 							}
+							bool dirsOk = false;
 							if (version >= 4) {
 								char *dirs[2] = {lastBankDir, lastImportDir};
-								for (int d = 0; d < 2; d++) {
+								int d = 0;
+								for (; d < 2; d++) {
 									uint16_t len;
 									if (fread(&len, sizeof(len), 1, f) != 1 || len >= sizeof(lastBankDir)) break;
 									if (fread(dirs[d], 1, len, f) != len) { dirs[d][0] = '\0'; break; }
 									dirs[d][len] = '\0';
 								}
+								dirsOk = d == 2;
+							}
+							uint8_t reopen;
+							if (version >= 5 && dirsOk && fread(&reopen, 1, 1, f) == 1) {
+								reopenLastBank = reopen != 0;
+								uint16_t len;
+								if (fread(&len, sizeof(len), 1, f) == 1 && len < sizeof(lastFilename)
+										&& fread(lastFilename, 1, len, f) == len)
+									lastFilename[len] = '\0';
+								else
+									lastFilename[0] = '\0';
+								if (!reopenLastBank)
+									lastFilename[0] = '\0';
 							}
 						}
 					}
@@ -1121,7 +1175,7 @@ void uiDestroy() {
 	{
 		FILE *f = fopen("ui.dat", "wb");
 		if (f) {
-			uint32_t version = 4;
+			uint32_t version = 5;
 			const char *name = themeName(currentThemeId);
 			size_t nameLen = strlen(name);
 			if (nameLen > 255) nameLen = 255;  // fits in uint8_t
@@ -1136,6 +1190,11 @@ void uiDestroy() {
 				fwrite(&len, sizeof(len), 1, f);
 				fwrite(dirs[d], 1, len, f);
 			}
+			uint8_t reopen = reopenLastBank ? 1 : 0;
+			fwrite(&reopen, 1, 1, f);
+			uint16_t fileLen = (uint16_t)strlen(lastFilename);
+			fwrite(&fileLen, sizeof(fileLen), 1, f);
+			fwrite(lastFilename, 1, fileLen, f);
 			fclose(f);
 		}
 	}

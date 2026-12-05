@@ -230,6 +230,8 @@ Everything in the original program is still here; the sections below explain eac
 <li><strong>Multi-file WAV import</strong> by drag-and-drop, <strong>Append WAV</strong> or a pasted list of paths.</li>
 <li><strong>Independent X and Y scanning</strong> on the Grid XY View, with per-axis Morph switches and speeds.</li>
 <li><strong>Remembered folders</strong>, kept separately for banks and for wave files.</li>
+<li><strong>Copy Multiple</strong> and <strong>Paste Multiple from here</strong>, to copy a run of waves to another place in the bank.</li>
+<li><strong>File &gt; Reopen Last Bank</strong>, to choose whether the last bank, saved or not, comes back when you start the program.</li>
 <li><strong>Nine new dark themes</strong>, with <strong>Xenodimensional Toxic Sludge</strong> as the default, and a <strong>125%</strong> default UI scale.</li>
 <li>Xenodimensional Audio branding, and fixes for truncated WAV files and for <strong>Open Wave</strong> changing the bank file name.</li>
 </ul>
@@ -243,7 +245,7 @@ Everything in the original program is still here; the sections below explain eac
 <li>Unzip it anywhere, for example into your Documents folder, and run <code>WaveEdit.exe</code> from the <code>WaveEdit</code> folder. Every DLL it needs is included; nothing is installed into Windows.</li>
 <li>The build is not code-signed, so Windows SmartScreen may warn you the first time. Choose <strong>More info &gt; Run anyway</strong>.</li>
 </ol>
-<p><em>WaveEdit</em> stores its settings (<code>ui.dat</code>) and an automatic backup of the current bank (<code>autosave.dat</code>) next to <code>WaveEdit.exe</code>. Keep the folder somewhere you can write to, and close the program normally so both files are saved. The next time you start it, your last bank, theme, UI scale and folders come back.</p>
+<p><em>WaveEdit</em> stores its settings (<code>ui.dat</code>) and an automatic backup of the current bank (<code>autosave.dat</code>) next to <code>WaveEdit.exe</code>. Keep the folder somewhere you can write to, and close the program normally so both files are saved. The next time you start it, your theme, UI scale and folders come back, and so does your last bank while <strong>File &gt; Reopen Last Bank</strong> is ticked.</p>
 <h3>First launch</h3>
 <ul>
 <li>The interface starts at <strong>125%</strong> scale. Change it from the <strong>UI Scale</strong> menu; <strong>Auto</strong> follows your display's scaling. Your choice is remembered.</li>
@@ -273,7 +275,7 @@ Everything in the original program is still here; the sections below explain eac
 <p>When you are happy with the bank, check it with the views and the audio preview, then save it as a WAV file with <strong>File &gt; Save Bank</strong>. The file can be loaded by the Synthesis Technology E370 and E352 (from a microSD card), by Ferry Island Modular's Four Seas, and by most software and hardware wavetable synthesizers that accept a WAV of consecutive single-cycle waves.</p>
 <h2>Menu bar</h2>
 <ul>
-<li><strong>File:</strong> <strong>New Bank</strong>, <strong>Open Bank</strong>, <strong>Save Bank</strong>, <strong>Save Bank As</strong>, <strong>Save Waves to Folder</strong> (writes each of the 64 waves as its own WAV file) and <strong>Quit</strong>.</li>
+<li><strong>File:</strong> <strong>New Bank</strong>, <strong>Open Bank</strong>, <strong>Save Bank</strong>, <strong>Save Bank As</strong>, <strong>Reopen Last Bank</strong>, <strong>Save Waves to Folder</strong> (writes each of the 64 waves as its own WAV file) and <strong>Quit</strong>.</li>
 <li><strong>Edit:</strong> <strong>Undo</strong>, <strong>Redo</strong> and <strong>Select All</strong>. Every edit, including bulk randomise, reorder and import, can be undone.</li>
 <li><strong>Bank:</strong> <strong>Reorder waves</strong> and <strong>Samples per Wave</strong>, described below.</li>
 <li><strong>Audio Output:</strong> choose the audio device used for the preview.</li>
@@ -288,6 +290,13 @@ Everything in the original program is still here; the sections below explain eac
 <li>The <strong>wave-file folder</strong>, used by the Import page (<strong>Browse</strong>, <strong>Append WAV</strong>, dropped files and batch paths) and by <strong>Open Wave</strong> and <strong>Save Wave As</strong> in the wave context menu.</li>
 </ul>
 <p>Opening or saving a single wave no longer changes the file that <strong>Save Bank</strong> writes to.</p>
+<h3>Reopen Last Bank</h3>
+<p><strong>File &gt; Reopen Last Bank</strong> is a setting with a tick next to it, and it is on by default.</p>
+<ul>
+<li><strong>On:</strong> when you start <em>WaveEdit</em>, the bank you last had open comes back exactly as you left it, including changes you had not saved. Its file name returns too, so the title bar shows it and <strong>Save Bank</strong> saves straight back to that file.</li>
+<li><strong>Off:</strong> <em>WaveEdit</em> starts with a new, empty bank and no file name.</li>
+</ul>
+<p>The setting itself is remembered. The last bank is kept in <code>autosave.dat</code> when you close the program, so close it normally rather than ending it from Task Manager.</p>
 <h2>Audio preview</h2>
 <p>The audio preview at the top of the window lets you hear the bank at any time while you edit.
 If you have several audio devices, choose one from the <strong>Audio Output</strong> menu.</p>
@@ -350,12 +359,19 @@ You always edit the wave <em>before</em> effects. When effects are applied, ligh
 </ul>
 <h4>Wave context menu</h4>
 <p>Right-click a wave or selection to open its menu.</p>
-<figure class="small"><img src="images/xeno/wave-context-menu.jpg"><figcaption>The wave context menu with every wave selected.</figcaption></figure>
+<figure class="small"><img src="images/xeno/wave-context-menu.jpg"><figcaption>The wave context menu with waves 0 to 3 selected, showing Copy Multiple.</figcaption></figure>
 <ul>
-<li><strong>For the selection:</strong> <strong>Clear</strong>, <strong>Randomize Effects</strong> (<strong>R</strong>), <strong>Randomise Incremental</strong> and <strong>Randomisation effects</strong> (a submenu with the same effect checkboxes and Amount as <strong>Randomise settings</strong>).</li>
-<li><strong>For the current wave:</strong> <strong>Copy</strong>, <strong>Cut</strong>, <strong>Paste</strong>, <strong>Open Wave</strong> and <strong>Save Wave As</strong>.</li>
+<li><strong>For the selection:</strong> <strong>Clear</strong>, <strong>Randomize Effects</strong> (<strong>R</strong>), <strong>Randomise Incremental</strong> and <strong>Randomisation effects</strong> (a submenu with the same effect checkboxes and Amount as <strong>Randomise settings</strong>), and <strong>Copy Multiple</strong> when more than one wave is selected.</li>
+<li><strong>For the current wave or the slot you right-clicked:</strong> <strong>Copy</strong>, <strong>Cut</strong>, <strong>Paste</strong>, <strong>Paste Multiple from Wave <em>n</em></strong>, <strong>Open Wave</strong> and <strong>Save Wave As</strong>.</li>
 <li><strong>For the bank:</strong> <strong>Duplicate To All</strong> (copy the current wave to all 64 slots), <strong>Shuffle Bank</strong> and <strong>Clear All</strong>.</li>
 </ul>
+<h4>Copying several waves</h4>
+<ol>
+<li>Select a range of waves (click the first, Shift-click the last, or use <strong>Select all waves</strong>).</li>
+<li>Right-click the selection and choose <strong>Copy Multiple (<em>n</em> waves)</strong>.</li>
+<li>Right-click the slot where the first copied wave should go and choose <strong>Paste Multiple from Wave <em>n</em></strong>. The copied waves are pasted into that slot and the ones after it, and the pasted range becomes the selection.</li>
+</ol>
+<p>If the copied run would go past wave 63, the menu says how many fit (for example <em>3 of 8 waves fit</em>) and only those are pasted. Each wave keeps its effect settings, and waves are resampled if you changed <strong>Samples per Wave</strong> in between. The multiple-wave clipboard is separate from the single-wave <strong>Copy</strong> and <strong>Paste</strong>, and pasting is one undo step.</p>
 <h3>Randomising effects</h3>
 <p>Randomising is a quick way to find new material. In this edition both random modes use the same list of participating effects, and only those effects are changed. Everything else is left exactly as it was: the drawn wave, the other effects, and the Cycle and Normalize settings.</p>
 <figure class="small"><img src="images/xeno/randomise-settings.jpg"><figcaption>Randomise settings. This screenshot shows a custom choice of effects; by default only Phase Shift, Harmonic Shift and Comb Filter are ticked.</figcaption></figure>

@@ -175,6 +175,11 @@ struct Wave {
 };
 
 extern bool clipboardActive;
+/** Multi-wave clipboard: copies `count` consecutive waves. */
+void clipboardCopyMultiple(const Wave *waves, int count);
+int clipboardMultipleCount();
+/** Pastes the copied waves into waves[start...], stopping at bankLen. Returns the number pasted. */
+int clipboardPasteMultiple(Wave *waves, int start, int bankLen);
 
 
 ////////////////////
@@ -322,6 +327,10 @@ bool selectionIsAll();
 int selectionStart();
 int selectionEnd();
 extern char lastFilename[1024];
+/** Slot that was right-clicked to open the wave menu, or -1 (use the current wave). */
+extern int waveMenuSlot;
+/** File > Reopen Last Bank: restore the last bank (and its file name) on launch. */
+bool uiReopenLastBank();
 
 
 ////////////////////

@@ -436,6 +436,7 @@ void renderBankGrid(const char *name, float height, int gridWidth, float *gridX,
 			}
 		}
 		else if (g.IO.MouseClicked[1]) {
+			waveMenuSlot = clickedId;
 			if (selectedStart <= clickedId && clickedId <= selectedEnd) {
 			}
 			else {
@@ -579,6 +580,7 @@ void renderWaterfall(const char *name, float height, float amplitude, float angl
 
 	// Right click context menu
 	if (hovered && g.IO.MouseClicked[1]) {
+		waveMenuSlot = -1;
 		ImGui::OpenPopup("Wave Menu");
 	}
 
