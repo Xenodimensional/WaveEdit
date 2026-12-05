@@ -10,6 +10,60 @@ building and running on current systems, and extends it so it can author
 wavetables for hardware beyond the E370 and E352, including Ferry Island
 Modular's [Four Seas](https://ferryislandmodular.com).
 
+## Xenodimensional Audio edition
+
+This fork of the Ferry Island Modular fork adds the changes below. It is an
+experimental, unofficial build based on upstream commit `4693817`
+(1.3.0-beta.3). It is not an upstream release, it has not been fully
+acceptance-tested, and it stays under the GPL like the original.
+
+### Editing and randomisation
+- **Randomise Incremental.** Walks from the current wave across the
+  selected range, blending each wave's effect values from the previous
+  one by an Amount (default 0.069). With every wave selected it walks
+  outward from the current wave in both directions.
+- **Randomisation settings.** Pick which of the 12 effects take part.
+  Default: Phase Shift, Harmonic Shift and Comb Filter only. Cycle,
+  Normalize, Randomise, Reset and Bake now sit above the waveform display.
+- **Select all waves button** in the sidebar and on Grid XY View (also
+  Ctrl+A). The current wave stays put. While everything is selected,
+  every wave glows softly and the current wave keeps a brighter highlight.
+- **Bank > Reorder waves:** waveform or spectral similarity, RMS, peak,
+  brightness, zero crossings, reverse and shuffle, for the whole bank or
+  the selected range.
+- **32 procedural shapes** in the Extended Shapes catalog.
+- Bulk randomise, reorder and import each create their own undo step.
+
+### Import and files
+- **Multi-file WAV import.** Drag in a group of files, use Append WAV, or
+  paste a list of paths. Files are joined in order into one stream.
+- **Remembered folders.** The bank folder (open/save bank, save waves)
+  and the wave-file folder (import, open/save single wave) are remembered
+  separately between sessions.
+- Truncated WAVs no longer hang the loader. Open Wave no longer changes
+  the file that Save Bank writes to.
+
+### XY view
+- Independent X and Y scan (Play), Morph switches and 0-10 Hz speeds per
+  axis. The master Play button still turns audio on and off.
+
+### Look
+- Xenodimensional Audio wordmark and X emblem in the menu bar, the exe
+  and the window/taskbar icon (`packaging/xeno_branding.py` regenerates them).
+- **Nine new dark themes:** Xenodimensional Toxic Sludge (the new
+  default: dark grey and muted lime, with a darker green outline around
+  buttons and checkboxes), Xenodimensional Nebula, Abyss and Ember,
+  Monokai, Gruvbox Dark Hard, Rose Pine, Everforest Dark and Kanagawa.
+  Theme files accept an optional `frameBorder:` colour.
+- The active wave in the sidebar and XY grid has a theme-coloured glow.
+
+### Building on Windows
+Same as upstream (MSYS2 MINGW64, `make ARCH=win`). On current MSYS2,
+`make ARCH=win dist` misses two DLLs: copy `SDL3.dll` (the MSYS2
+`SDL2.dll` is a compatibility layer that loads it at runtime) and
+`libsamplerate-0.dll` from `/mingw64/bin` into `dist/WaveEdit`.
+Run `rm -rf dist` first so no settings or autosave files are packaged.
+
 ## Download
 
 Prebuilt beta packages for macOS (Apple Silicon), Windows (x64), and
