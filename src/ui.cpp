@@ -60,6 +60,16 @@ static void applyThemeAndScale() {
 ImFont* fontMono = NULL;
 int selectedId = 0;
 int lastSelectedId = 0;
+static bool allSelected = false;
+static int allSelectedAnchor[2] = {0, 0};
+
+bool selectionIsAll() {
+	if (allSelected && (selectedId != allSelectedAnchor[0] || lastSelectedId != allSelectedAnchor[1]))
+		allSelected = false;
+	return allSelected || (mini(selectedId, lastSelectedId) == 0 && maxi(selectedId, lastSelectedId) == BANK_LEN-1);
+}
+int selectionStart() { return selectionIsAll() ? 0 : mini(selectedId, lastSelectedId); }
+int selectionEnd() { return selectionIsAll() ? BANK_LEN-1 : maxi(selectedId, lastSelectedId); }
 
 
 enum Page {
@@ -118,8 +128,10 @@ static ImTextureID loadImage(const char *filename) {
 	unsigned int width, height;
 	unsigned err = lodepng_decode_file(&pixels, &width, &height, filename, LCT_RGBA, 8);
 	assert(!err);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	// Images are drawn scaled down (logo is rendered at 3x); mipmaps keep them smooth.
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
 	glBindTexture(GL_TEXTURE_2D, 0);
 	return (ImTextureID) textureId;
@@ -170,7 +182,31 @@ static void menuNewBank() {
 	historyPush();
 }
 
+// Separate remembered folders for bank files and imported wave files.
+static char lastBankDir[1024] = "";
+static char lastImportDir[1024] = "";
+
+static void rememberDirOf(char *dst, size_t dstLen, const char *filePath) {
+	char tmp[1024];
+	snprintf(tmp, sizeof(tmp), "%s", filePath);
+	snprintf(dst, dstLen, "%s", dirname(tmp));
+}
+
 /** Caller must free() return value, guaranteed to not be NULL */
+static char *getLastDir();
+
+static char *getBankDir() {
+	return lastBankDir[0] ? strdup(lastBankDir) : getLastDir();
+}
+
+char *uiImportDir() {
+	return lastImportDir[0] ? strdup(lastImportDir) : getLastDir();
+}
+
+void uiRememberImportPath(const char *filePath) {
+	if (filePath && filePath[0]) rememberDirOf(lastImportDir, sizeof(lastImportDir), filePath);
+}
+
 static char *getLastDir() {
 	if (lastFilename[0] == '\0') {
 		return strdup(".");
@@ -184,12 +220,13 @@ static char *getLastDir() {
 }
 
 static void menuOpenBank() {
-	char *dir = getLastDir();
+	char *dir = getBankDir();
 	char *path = osdialog_file(OSDIALOG_OPEN, dir, NULL, NULL);
 	if (path) {
 		showWaveformEditor();
 		currentBank.loadWAV(path);
 		snprintf(lastFilename, sizeof(lastFilename), "%s", path);
+		rememberDirOf(lastBankDir, sizeof(lastBankDir), path);
 		historyPush();
 		free(path);
 	}
@@ -197,11 +234,12 @@ static void menuOpenBank() {
 }
 
 static void menuSaveBankAs() {
-	char *dir = getLastDir();
+	char *dir = getBankDir();
 	char *path = osdialog_file(OSDIALOG_SAVE, dir, "Untitled.wav", NULL);
 	if (path) {
 		currentBank.saveWAV(path);
 		snprintf(lastFilename, sizeof(lastFilename), "%s", path);
+		rememberDirOf(lastBankDir, sizeof(lastBankDir), path);
 		free(path);
 	}
 	free(dir);
@@ -215,10 +253,11 @@ static void menuSaveBank() {
 }
 
 static void menuSaveWaves() {
-	char *dir = getLastDir();
+	char *dir = getBankDir();
 	char *path = osdialog_file(OSDIALOG_OPEN_DIR, dir, NULL, NULL);
 	if (path) {
 		currentBank.saveWaves(path);
+		snprintf(lastBankDir, sizeof(lastBankDir), "%s", path);
 		free(path);
 	}
 	free(dir);
@@ -231,8 +270,18 @@ static void menuQuit() {
 }
 
 static void menuSelectAll() {
-	selectedId = 0;
-	lastSelectedId = BANK_LEN-1;
+	// Keep the current wave; point the range end away from it so clicking any
+	// wave (including the current one) is a selection change that ends Select All.
+	lastSelectedId = selectedId == BANK_LEN-1 ? 0 : BANK_LEN-1;
+	allSelected = true;
+	allSelectedAnchor[0] = selectedId;
+	allSelectedAnchor[1] = lastSelectedId;
+}
+
+static void selectAllButton(float width) {
+	bool all = selectionIsAll();
+	if (ImGui::Button(all ? "All waves selected" : "Select all waves", ImVec2(width, 0)))
+		menuSelectAll();
 }
 
 static void menuCopy() {
@@ -251,21 +300,45 @@ static void menuPaste() {
 }
 
 static void menuClear() {
-	for (int i = mini(selectedId, lastSelectedId); i <= maxi(selectedId, lastSelectedId); i++) {
+	for (int i = selectionStart(); i <= selectionEnd(); i++) {
 		currentBank.waves[i].clear();
 	}
 	historyPush();
 }
 
-static bool randomMask[EFFECTS_LEN] = {true,true,true,true,true,true,true,true,true,true,true,true};
-static float incrementalAmount = 0.08f;
+// Default: only Phase Shift, Harmonic Shift and Comb Filter take part in randomisation.
+static bool randomMask[EFFECTS_LEN] = {
+	false, // Pre-Gain
+	true,  // Phase Shift
+	true,  // Harmonic Shift
+	true,  // Comb Filter
+	false, // Ring Modulation
+	false, // Chebyshev Wavefolding
+	false, // Sample & Hold
+	false, // Quantization
+	false, // Slew Limiter
+	false, // Lowpass Filter
+	false, // Highpass Filter
+	false, // Post-Gain
+};
+static_assert(EFFECTS_LEN == 12, "randomMask defaults assume 12 effects");
+static float incrementalAmount = 0.069f;
 static void randomRange(int first,int last,bool incremental) {
 	if (!waveedit_extended::any(randomMask)) return;
 	waveedit_extended::randomize(currentBank,first,last,randomMask,incremental,incrementalAmount);
 	historyPushDiscrete();
 }
-static void menuRandomize() { randomRange(selectedId,lastSelectedId,false); }
-static void menuRandomizeIncremental() { randomRange(selectedId,lastSelectedId,true); }
+static void randomSelection(bool incremental) {
+	if (!selectionIsAll()) { randomRange(selectedId,lastSelectedId,incremental); return; }
+	// Whole bank: walk outward from the current wave in both directions.
+	if (!waveedit_extended::any(randomMask)) return;
+	waveedit_extended::randomize(currentBank,selectedId,BANK_LEN-1,randomMask,incremental,incrementalAmount);
+	if (selectedId > 0)
+		waveedit_extended::randomize(currentBank,selectedId-1,0,randomMask,incremental,incrementalAmount,currentBank.waves[selectedId].effects);
+	historyPushDiscrete();
+}
+static void menuRandomize() { randomSelection(false); }
+static void menuRandomizeIncremental() { randomSelection(true); }
 static void randomSettings() {
 	if (ImGui::Button("Randomise settings")) ImGui::OpenPopup("Randomisation options");
 	if (ImGui::BeginPopup("Randomisation options")) {
@@ -285,7 +358,7 @@ static void reorderMenu() {
 	if(!ImGui::BeginMenu("Reorder waves")) return;
 	static bool selectionOnly=false;
 	ImGui::MenuItem("Selected range only",NULL,&selectionOnly);
-	int first=selectionOnly?selectedId:0, last=selectionOnly?lastSelectedId:BANK_LEN-1;
+	int first=selectionOnly?selectionStart():0, last=selectionOnly?selectionEnd():BANK_LEN-1;
 	struct Option { const char* label; Order mode; bool descending; };
 	const Option options[]={ {"Waveform similarity",SHAPE,false},{"Spectral similarity",SPECTRAL,false},
 		{"RMS: quiet to loud",RMS,false},{"RMS: loud to quiet",RMS,true},{"Peak: quiet to loud",PEAK,false},
@@ -372,8 +445,8 @@ static void menuKeyCommands() {
 
 void renderWaveMenu() {
 	char menuName[128];
-	int selectedStart = mini(selectedId, lastSelectedId);
-	int selectedEnd = maxi(selectedId, lastSelectedId);
+	int selectedStart = selectionStart();
+	int selectedEnd = selectionEnd();
 	if (selectedStart != selectedEnd)
 		snprintf(menuName, sizeof(menuName), "(Wave %d to %d)", selectedStart, selectedEnd);
 	else
@@ -411,22 +484,22 @@ void renderWaveMenu() {
 	}
 
 	if (ImGui::MenuItem("Open Wave...")) {
-		char *dir = getLastDir();
+		char *dir = uiImportDir();
 		char *path = osdialog_file(OSDIALOG_OPEN, dir, NULL, NULL);
 		if (path) {
 			currentBank.waves[selectedId].loadWAV(path);
 			historyPush();
-			snprintf(lastFilename, sizeof(lastFilename), "%s", path);
+			uiRememberImportPath(path);
 			free(path);
 		}
 		free(dir);
 	}
 	if (ImGui::MenuItem("Save Wave As...")) {
-		char *dir = getLastDir();
+		char *dir = uiImportDir();
 		char *path = osdialog_file(OSDIALOG_SAVE, dir, "Untitled.wav", NULL);
 		if (path) {
 			currentBank.waves[selectedId].saveWAV(path);
-			snprintf(lastFilename, sizeof(lastFilename), "%s", path);
+			uiRememberImportPath(path);
 			free(path);
 		}
 		free(dir);
@@ -441,13 +514,16 @@ void renderMenu() {
 		int logoWidth, logoHeight;
 		getImageSize(logoTexture, &logoWidth, &logoHeight);
 		float logoSlotHeight = ImGui::GetFrameHeight();
+		// The wordmark PNG is rendered at high resolution; fit it to the menu bar.
+		float logoDrawHeight = roundf(logoSlotHeight * 0.85f);
+		float logoDrawWidth = logoHeight > 0 ? roundf(logoWidth * logoDrawHeight / logoHeight) : 0.f;
 		ImVec2 logoSlotMin = ImGui::GetCursorScreenPos();
-		ImGui::Dummy(ImVec2(logoWidth, logoSlotHeight));
-		float logoY = logoSlotMin.y + (logoSlotHeight - logoHeight) / 2.0f;
+		ImGui::Dummy(ImVec2(logoDrawWidth, logoSlotHeight));
+		float logoY = roundf(logoSlotMin.y + (logoSlotHeight - logoDrawHeight) / 2.0f);
 		ImGui::GetWindowDrawList()->AddImage(
 			logoTexture,
 			ImVec2(logoSlotMin.x, logoY),
-			ImVec2(logoSlotMin.x + logoWidth, logoY + logoHeight));
+			ImVec2(logoSlotMin.x + logoDrawWidth, logoY + logoDrawHeight));
 
 		// File
 		if (ImGui::BeginMenu("File")) {
@@ -644,6 +720,7 @@ void editorPage() {
 	ImGui::BeginChild("Sidebar", ImVec2(200, 0), true);
 	{
 		float dummyZ = 0.0;
+		selectAllButton(-1.f);
 		ImGui::PushItemWidth(-1);
 		renderBankGrid("SidebarGrid", BANK_LEN * 35.0, 1, &dummyZ, &morphZ);
 		refreshMorphSnap();
@@ -871,6 +948,7 @@ void gridPage() {
 	playModeXY = true;
 	ImGui::BeginChild("Grid Page", ImVec2(0, 0), true);
 	{
+		selectAllButton(0.f);
 		ImGui::PushItemWidth(-1.0);
 		renderBankGrid("WaveGrid", -1.f, BANK_GRID_WIDTH, &morphX, &morphY);
 		refreshMorphSnap();
@@ -981,15 +1059,17 @@ void uiInit() {
 	themeInit("themes");
 
 	// Read persisted UI settings from ui.dat (versioned format).
-	// File layout (v3):
-	//   uint32_t version = 3
+	// File layout (v4):
+	//   uint32_t version = 4
 	//   uint8_t  nameLen
 	//   char     name[nameLen]
 	//   float    uiScaleOverride   (0 = Auto; added in v3)
+	//   uint16_t bankDirLen,   char bankDir[bankDirLen]     (added in v4)
+	//   uint16_t importDirLen, char importDir[importDirLen] (added in v4)
 	// v2 files are the same without the trailing float. File missing, empty,
-	// or in the old 4-byte int-only format → fall back to "Tokyo Night Dark"
+	// or in the old 4-byte int-only format → fall back to "Xenodimensional Toxic Sludge"
 	// by name; if that's not available, fall back to id 0.
-	char savedName[64] = "Tokyo Night Dark";
+	char savedName[64] = "Xenodimensional Toxic Sludge";
 	{
 		FILE *f = fopen("ui.dat", "rb");
 		if (f) {
@@ -999,16 +1079,25 @@ void uiInit() {
 			if (size >= 5) {
 				uint32_t version;
 				if (fread(&version, sizeof(version), 1, f) == 1
-					&& (version == 2 || version == 3)) {
+					&& (version >= 2 && version <= 4)) {
 					uint8_t nameLen;
 					if (fread(&nameLen, 1, 1, f) == 1 && nameLen < sizeof(savedName)) {
 						if (fread(savedName, 1, nameLen, f) == nameLen) {
 							savedName[nameLen] = '\0';
 							float savedScale;
-							if (version == 3
+							if (version >= 3
 								&& fread(&savedScale, sizeof(savedScale), 1, f) == 1
 								&& savedScale > 0.0f) {
 								uiScaleOverride = savedScale;
+							}
+							if (version >= 4) {
+								char *dirs[2] = {lastBankDir, lastImportDir};
+								for (int d = 0; d < 2; d++) {
+									uint16_t len;
+									if (fread(&len, sizeof(len), 1, f) != 1 || len >= sizeof(lastBankDir)) break;
+									if (fread(dirs[d], 1, len, f) != len) { dirs[d][0] = '\0'; break; }
+									dirs[d][len] = '\0';
+								}
 							}
 						}
 					}
@@ -1019,6 +1108,7 @@ void uiInit() {
 	}
 
 	currentThemeId = themeByName(savedName);
+	if (currentThemeId < 0) currentThemeId = themeByName("Xenodimensional Toxic Sludge");
 	if (currentThemeId < 0) currentThemeId = themeByName("Tokyo Night Dark");
 	if (currentThemeId < 0) currentThemeId = 0;
 
@@ -1031,7 +1121,7 @@ void uiDestroy() {
 	{
 		FILE *f = fopen("ui.dat", "wb");
 		if (f) {
-			uint32_t version = 3;
+			uint32_t version = 4;
 			const char *name = themeName(currentThemeId);
 			size_t nameLen = strlen(name);
 			if (nameLen > 255) nameLen = 255;  // fits in uint8_t
@@ -1040,6 +1130,12 @@ void uiDestroy() {
 			fwrite(&nameLenByte, 1, 1, f);
 			fwrite(name, 1, nameLen, f);
 			fwrite(&uiScaleOverride, sizeof(uiScaleOverride), 1, f);
+			const char *dirs[2] = {lastBankDir, lastImportDir};
+			for (int d = 0; d < 2; d++) {
+				uint16_t len = (uint16_t)strlen(dirs[d]);
+				fwrite(&len, sizeof(len), 1, f);
+				fwrite(dirs[d], 1, len, f);
+			}
 			fclose(f);
 		}
 	}

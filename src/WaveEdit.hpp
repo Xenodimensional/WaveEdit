@@ -316,6 +316,11 @@ void uiSetSystemScale(float scale);
 // Selections span the range between these indices
 extern int selectedId;
 extern int lastSelectedId;
+/** Selection helpers: Select All widens the range to the whole bank while
+keeping selectedId as the current wave. Any selection change ends it. */
+bool selectionIsAll();
+int selectionStart();
+int selectionEnd();
 extern char lastFilename[1024];
 
 
@@ -324,5 +329,8 @@ extern char lastFilename[1024];
 ////////////////////
 
 void importPage();
+/** Remembered dialog folders, persisted in ui.dat. Caller must free() the result. */
+char *uiImportDir();
+void uiRememberImportPath(const char *filePath);
 void importDroppedFiles(const std::vector<std::string>& paths);
 void uiImportDroppedFiles(const std::vector<std::string>& paths);

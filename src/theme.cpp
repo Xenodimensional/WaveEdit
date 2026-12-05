@@ -85,6 +85,7 @@ static bool parseBase16File(const char *path, Theme *out) {
 	// Initialize all 16 base colors to a sentinel so we can detect missing keys.
 	bool seenBase[16] = {false};
 	bool seenScheme = false;
+	out->hasFrameBorder = false;
 	out->name[0] = '\0';
 	out->author[0] = '\0';
 
@@ -154,6 +155,13 @@ static bool parseBase16File(const char *path, Theme *out) {
 			}
 			seenBase[idx] = true;
 		}
+		else if (strcmp(key, "frameBorder") == 0) {
+			// WaveEdit extension: outline colour for buttons, checkboxes and frames.
+			if (parseHexRGB(val, &out->frameBorder))
+				out->hasFrameBorder = true;
+			else
+				fprintf(stderr, "theme: %s:%d: malformed hex value '%s' for frameBorder\n", path, lineNum, val);
+		}
 		// Other keys (description, slug, variant, etc.) are silently ignored.
 	}
 	fclose(f);
@@ -177,21 +185,22 @@ static bool parseBase16File(const char *path, Theme *out) {
 // ---------- the built-in default theme ----------
 
 // Hardcoded fallback used when themes/ is empty or all files fail to parse.
-// Values lifted from base16 "tokyo-night-dark" so the visual default matches
-// our intended out-of-the-box first-launch theme even when no files load.
+// Values match themes/xenodimensional-toxic-sludge.yaml so the visual default
+// matches the out-of-the-box first-launch theme even when no files load.
 static void initDefaultTheme(Theme *out) {
-	snprintf(out->name, sizeof(out->name), "Tokyo Night (built-in)");
-	snprintf(out->author, sizeof(out->author), "WaveEdit fallback");
+	snprintf(out->name, sizeof(out->name), "Xenodimensional Toxic Sludge (built-in)");
+	snprintf(out->author, sizeof(out->author), "Xenodimensional Audio");
 	const char *hex[16] = {
-		"1a1b26", "16161e", "2f3549", "444b6a",
-		"787c99", "a9b1d6", "cbccd1", "d5d6db",
-		"c0caf5", "a9b1d6", "0db9d7", "9ece6a",
-		"b4f9f8", "2ac3de", "bb9af7", "f7768e"
+		"1C1E1B", "262924", "343931", "4C5446",
+		"707A68", "C4CCB6", "D7DEC9", "E9EEDF",
+		"B8C46A", "B5A95A", "7E9A3E", "9DBF4F",
+		"86A88A", "A4C23E", "8DB04A", "C26B4A"
 	};
 	for (int i = 0; i < 16; i++) {
 		parseHexRGB(hex[i], &out->base[i]);
 	}
 	out->isDark = true;
+	out->hasFrameBorder = parseHexRGB("3B5220", &out->frameBorder);
 }
 
 
@@ -402,6 +411,12 @@ void themeApply(int id, bool *out_logoIsDark) {
 	s.FramePadding      = ImVec2(8.0f, 4.0f);
 	s.ItemSpacing       = ImVec2(8.0f, 4.0f);
 	s.ItemInnerSpacing  = ImVec2(4.0f, 4.0f);
+
+	if (t.hasFrameBorder) {
+		// Gentle outline around buttons/checkboxes; ImGui frames use the Border colour.
+		s.Colors[ImGuiCol_Border] = t.frameBorder;
+		s.FrameBorderSize = 1.0f;
+	}
 
 	if (out_logoIsDark) *out_logoIsDark = t.isDark;
 }

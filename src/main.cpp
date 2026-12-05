@@ -8,6 +8,7 @@
 #include "imgui.h"
 #include "backends/imgui_impl_sdl2.h"
 #include "backends/imgui_impl_opengl2.h"
+#include "lodepng/lodepng.h"
 
 
 #ifdef ARCH_MAC
@@ -72,6 +73,19 @@ int main(int argc, char **argv) {
 		SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_MAXIMIZED | SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI);
 	assert(window);
 	SDL_SetWindowMinimumSize(window, 800, 600);
+	// Xenodimensional Audio window/taskbar icon (the exe resource icon covers Explorer).
+	{
+		unsigned char *iconPixels = NULL;
+		unsigned int iconW = 0, iconH = 0;
+		if (!lodepng_decode32_file(&iconPixels, &iconW, &iconH, "logo-icon.png")) {
+			SDL_Surface *icon = SDL_CreateRGBSurfaceWithFormatFrom(iconPixels, iconW, iconH, 32, iconW * 4, SDL_PIXELFORMAT_RGBA32);
+			if (icon) {
+				SDL_SetWindowIcon(window, icon);
+				SDL_FreeSurface(icon);
+			}
+		}
+		free(iconPixels);
+	}
 	SDL_GLContext glContext = SDL_GL_CreateContext(window);
 	// Disable V-Sync
 	// SDL_GL_SetSwapInterval(0);

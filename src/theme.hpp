@@ -8,6 +8,8 @@ struct Theme {
 	char author[64];   // from base16 `author:` field, truncated if longer
 	ImVec4 base[16];   // base00..base0F as RGBA, alpha always 1.0
 	bool isDark;       // computed from luminance of base00 at load time
+	bool hasFrameBorder;  // optional `frameBorder:` key (WaveEdit extension)
+	ImVec4 frameBorder;   // outline drawn around buttons, checkboxes and frames
 };
 
 // Scan `dir` for *.yaml files, parse each, and store the loaded themes in

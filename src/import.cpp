@@ -90,6 +90,7 @@ static bool loadImportFiles(const std::vector<std::string>& paths,bool append) {
 	std::copy(combined.begin(),combined.end(),next.get());
 	clearImport();
 	audioLen=int(combined.size()); audio=next.release(); sourceFiles.swap(names);
+	if(!paths.empty()) uiRememberImportPath(paths.back().c_str());
 	zoomFit();
 	snprintf(status,sizeof(status),"%d file(s): %d samples",int(sourceFiles.size()),audioLen);
 	int count=BANK_LEN*currentBank.waveLength;
@@ -200,7 +201,9 @@ void importPage() {
 		ImGui::PushItemWidth(-1.0);
 
 		if (ImGui::Button("Browse...")) {
-			char *path = osdialog_file(OSDIALOG_OPEN, NULL, NULL, NULL);
+			char *dir = uiImportDir();
+			char *path = osdialog_file(OSDIALOG_OPEN, dir, NULL, NULL);
+			free(dir);
 			if (path) {
 				loadImport(path);
 				free(path);
@@ -208,7 +211,9 @@ void importPage() {
 		}
 		ImGui::SameLine();
 		if(ImGui::Button("Append WAV...")) {
-			char* path=osdialog_file(OSDIALOG_OPEN,NULL,NULL,NULL);
+			char* dir=uiImportDir();
+			char* path=osdialog_file(OSDIALOG_OPEN,dir,NULL,NULL);
+			free(dir);
 			if(path){loadImport(path,true);free(path);}
 		}
 		ImGui::SameLine();

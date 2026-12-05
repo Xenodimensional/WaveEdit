@@ -10,17 +10,20 @@ inline bool any(const bool* mask) {
     for (int e=0; e<EFFECTS_LEN; ++e) if (mask[e]) return true;
     return false;
 }
-inline void randomize(Bank& bank, int first, int last, const bool* mask, bool incremental, float amount) {
+// continueFrom: optional effect values the first wave blends from (incremental mode),
+// used to continue a walk outward from the active wave in the other direction.
+inline void randomize(Bank& bank, int first, int last, const bool* mask, bool incremental, float amount, const float* continueFrom = nullptr) {
     if (!any(mask)) return;
     first=clampi(first,0,BANK_LEN-1); last=clampi(last,0,BANK_LEN-1);
     amount=clampf(amount,0.f,1.f);
     const int direction=first<=last?1:-1;
     float previous[EFFECTS_LEN]={};
+    if (continueFrom) for (int e=0;e<EFFECTS_LEN;++e) previous[e]=continueFrom[e];
     for (int i=first;;i+=direction) {
         Wave& w=bank.waves[i];
         for (int e=0;e<EFFECTS_LEN;++e) if(mask[e]) {
             float target=randomValue();
-            w.effects[e]=(!incremental || i==first)?target:crossf(previous[e],target,amount);
+            w.effects[e]=(!incremental || (i==first && !continueFrom))?target:crossf(previous[e],target,amount);
             previous[e]=w.effects[e];
         }
         w.updatePost();

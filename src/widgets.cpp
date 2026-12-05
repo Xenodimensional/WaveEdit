@@ -314,8 +314,9 @@ void renderBankGrid(const char *name, float height, int gridWidth, float *gridX,
 		return;
 
 	// Wave grid
-	int selectedStart = mini(selectedId, lastSelectedId);
-	int selectedEnd = maxi(selectedId, lastSelectedId);
+	int selectedStart = selectionStart();
+	int selectedEnd = selectionEnd();
+	const bool glowAll = selectionIsAll();
 	for (int j = 0; j < BANK_LEN; j++) {
 		int x = j % gridWidth;
 		int y = j / gridWidth;
@@ -336,6 +337,22 @@ void renderBankGrid(const char *name, float height, int gridWidth, float *gridX,
 				window->DrawList->AddRect(cellBox.Min+ImVec2(inset,inset),cellBox.Max-ImVec2(inset,inset),ImGui::ColorConvertFloat4ToU32(color),style.FrameRounding,0,2.f);
 			}
 			window->DrawList->AddRect(cellBox.Min+ImVec2(1,1),cellBox.Max-ImVec2(1,1),ImGui::GetColorU32(ImGuiCol_CheckMark),style.FrameRounding,0,1.5f);
+			if(glowAll) {
+				// Brighter core so the current wave stands out from the all-selected glow.
+				ImVec4 core=ImLerp(accent,ImGui::GetStyleColorVec4(ImGuiCol_Text),0.55f);
+				window->DrawList->AddRect(cellBox.Min+ImVec2(2.5f,2.5f),cellBox.Max-ImVec2(2.5f,2.5f),ImGui::ColorConvertFloat4ToU32(core),style.FrameRounding,0,1.5f);
+			}
+		}
+		else if(glowAll) {
+			// Every wave selected: a softer glow in the secondary theme accent.
+			const ImVec4 soft=ImGui::GetStyleColorVec4(ImGuiCol_PlotHistogram);
+			for(int glow=3;glow>=1;--glow) {
+				ImVec4 color=soft; color.w=0.06f+0.05f*(3-glow);
+				const float inset=glow*0.7f;
+				window->DrawList->AddRect(cellBox.Min+ImVec2(inset,inset),cellBox.Max-ImVec2(inset,inset),ImGui::ColorConvertFloat4ToU32(color),style.FrameRounding,0,2.f);
+			}
+			ImVec4 edge=soft; edge.w=0.55f;
+			window->DrawList->AddRect(cellBox.Min+ImVec2(1,1),cellBox.Max-ImVec2(1,1),ImGui::ColorConvertFloat4ToU32(edge),style.FrameRounding,0,1.f);
 		}
 		// Draw lines
 		ImGui::PushClipRect(cellBox.Min, cellBox.Max, true);
