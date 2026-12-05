@@ -17,6 +17,19 @@ experimental, unofficial build based on upstream commit `4693817`
 (1.3.0-beta.3). It is not an upstream release, it has not been fully
 acceptance-tested, and it stays under the GPL like the original.
 
+![WaveEdit Xenodimensional Audio edition with the Toxic Sludge theme](doc/images/xenodimensional-edition.png)
+
+### Download (Windows x64)
+
+[**WaveEdit-Xenodimensional-1.3.0-beta.3-xeno.1-win-x64.zip**](https://github.com/Xenodimensional/WaveEdit/releases/download/v1.3.0-beta.3-xeno.1/WaveEdit-Xenodimensional-1.3.0-beta.3-xeno.1-win-x64.zip)
+([release notes](https://github.com/Xenodimensional/WaveEdit/releases/tag/v1.3.0-beta.3-xeno.1))
+
+Unzip it anywhere and run `WaveEdit.exe` from that folder; it includes
+every DLL it needs. The build is not code-signed, so Windows SmartScreen
+may warn on first launch (More info > Run anyway). Settings, the autosave
+bank and the remembered folders are stored next to the exe. There are no
+macOS or Linux builds of this edition yet.
+
 ### Editing and randomisation
 - **Randomise Incremental.** Walks from the current wave across the
   selected range, blending each wave's effect values from the previous
@@ -64,11 +77,13 @@ Same as upstream (MSYS2 MINGW64, `make ARCH=win`). On current MSYS2,
 `libsamplerate-0.dll` from `/mingw64/bin` into `dist/WaveEdit`.
 Run `rm -rf dist` first so no settings or autosave files are packaged.
 
-## Download
+## Download (Ferry Island Modular builds)
 
-Prebuilt beta packages for macOS (Apple Silicon), Windows (x64), and
-Linux (x86-64 AppImage and folder) are on the
-[releases page](https://github.com/Ferry-Island-Modular/WaveEdit/releases).
+The Xenodimensional Audio edition download is [above](#download-windows-x64).
+Ferry Island Modular's own prebuilt beta packages, without the changes in
+this edition, for macOS (Apple Silicon), Windows (x64), and Linux (x86-64
+AppImage and folder), are on
+[their releases page](https://github.com/Ferry-Island-Modular/WaveEdit/releases).
 The builds are not code-signed yet; the release notes explain how to get
 past the first-launch warning on each platform.
 
